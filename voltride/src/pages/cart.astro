@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+import CartView from "../components/CartView.tsx";
+---
+
+<Layout title="Your Cart — VOLTRIDE" description="Review your ride and check out securely.">
+  <section class="wrap cart-page">
+    <div class="head">
+      <p class="eyebrow">Your ride</p>
+      <h1>Cart</h1>
+    </div>
+    <CartView client:only="react" />
+  </section>
+</Layout>
+
+<style>
+  .cart-page { padding: 48px 0 40px; }
+  .head { margin-bottom: 28px; }
+  .head h1 { font-size: clamp(2rem, 6vw, 3rem); margin-top: 8px; }
+</style>

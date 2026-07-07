@@ -1,0 +1,10 @@
+# Wix CLI working dir (root)
+.wix/
+
+# transient auth bootstrap artifacts
+bootstrap.mjs
+bootstrap.log
+
+# dependencies / build output (safety)
+node_modules/
+dist/

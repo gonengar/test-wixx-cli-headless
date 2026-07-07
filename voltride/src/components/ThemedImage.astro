@@ -1,0 +1,25 @@
+---
+// Renders a real product image when one exists, otherwise an on-brand themed
+// block (never an empty slot or broken <img>). Imagery is off in this build,
+// so products render the themed block; owner-added photos flow through the src.
+interface Props {
+  src?: string;
+  alt?: string;
+  label?: string;
+  class?: string;
+}
+const { src, alt = "", label = "VOLTRIDE", class: cls = "" } = Astro.props;
+---
+
+{
+  src ? (
+    <div class={`themed-img ${cls}`}>
+      <img src={src} alt={alt} loading="lazy" />
+    </div>
+  ) : (
+    <div class={`themed-img ${cls}`} role="img" aria-label={alt || label}>
+      <span class="bolt" aria-hidden="true">⚡</span>
+      <span class="mark">{label}</span>
+    </div>
+  )
+}

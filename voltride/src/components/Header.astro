@@ -1,0 +1,90 @@
+---
+import CartButton from "./CartButton.tsx";
+import { navCategories } from "../lib/store";
+
+let cats: Array<{ _id: string; name: string; slug: string }> = [];
+try {
+  cats = await navCategories();
+} catch (err) {
+  console.error("nav categories failed", err);
+}
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="/" class="brand" aria-label="VOLTRIDE home">
+      <span class="brand-bolt">⚡</span>
+      <span class="brand-name">VOLT<span class="accent">RIDE</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      <a href="/shop">Shop All</a>
+      {cats.map((c) => <a href={`/category/${c.slug}`}>{c.name}</a>)}
+    </nav>
+
+    <div class="header-actions">
+      <a href="/cart" class="cart-link" aria-label="View cart">
+        <CartButton client:only="react" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(8, 8, 12, 0.72);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    height: 68px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .brand-bolt { filter: drop-shadow(0 0 8px rgba(204, 255, 0, 0.7)); }
+  .brand-name .accent { color: var(--volt); }
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-left: auto;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a {
+    color: var(--muted);
+    transition: color 0.15s ease;
+    white-space: nowrap;
+  }
+  .nav a:hover { color: var(--text); }
+  .header-actions { margin-left: 8px; }
+  .cart-link { display: inline-flex; }
+
+  @media (max-width: 860px) {
+    .nav { margin-left: 0; }
+    .brand-name { display: none; }
+  }
+  @media (max-width: 640px) {
+    .header-inner { gap: 12px; height: 60px; }
+    .nav { font-size: 0.78rem; gap: 14px; }
+  }
+</style>

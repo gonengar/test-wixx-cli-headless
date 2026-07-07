@@ -1,0 +1,233 @@
+---
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = "VOLTRIDE — Electric Bikes Engineered to Move You", description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    {description && <meta name="description" content={description} />}
+    <slot name="seo-tags" />
+  </head>
+  <body>
+    <div class="bg-grid" aria-hidden="true"></div>
+    <div class="bg-glow" aria-hidden="true"></div>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #08080c;
+    --surface: #12121a;
+    --surface-2: #1b1b27;
+    --border: rgba(255, 255, 255, 0.09);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --volt: #ccff00;
+    --volt-dim: #a6d100;
+    --cyan: #22e3ff;
+    --text: #f4f4f6;
+    --muted: #9797a8;
+    --danger: #ff5470;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --maxw: 1200px;
+    --mono: ui-monospace, "SF Mono", "JetBrains Mono", "Fira Code", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main { flex: 1 0 auto; }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .bg-glow {
+    position: fixed;
+    top: -25vh;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90vw;
+    max-width: 1100px;
+    height: 60vh;
+    z-index: -1;
+    background: radial-gradient(circle at 50% 50%, rgba(204, 255, 0, 0.14), transparent 62%);
+    filter: blur(30px);
+    pointer-events: none;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  h1, h2, h3 {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--volt);
+    font-weight: 600;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5em;
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    padding: 0.85em 1.5em;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    text-transform: uppercase;
+  }
+  .btn-primary {
+    background: var(--volt);
+    color: #0a0a0a;
+    box-shadow: 0 0 0 rgba(204, 255, 0, 0);
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 30px rgba(204, 255, 0, 0.28);
+  }
+  .btn-primary:disabled {
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    border-color: var(--border);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-ghost:hover { border-color: var(--volt); color: var(--volt); }
+
+  .panel {
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 0.35em 0.7em;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+  }
+  .pill.in-stock { color: var(--volt); border-color: rgba(204, 255, 0, 0.4); }
+  .pill.out { color: var(--danger); border-color: rgba(255, 84, 112, 0.4); }
+
+  .themed-img {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(204, 255, 0, 0.16), transparent 55%),
+      radial-gradient(circle at 80% 90%, rgba(34, 227, 255, 0.14), transparent 55%),
+      linear-gradient(150deg, #16161f, #0d0d15);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+  }
+  .themed-img::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(circle at 50% 45%, #000 30%, transparent 75%);
+  }
+  .themed-img .mark {
+    position: relative;
+    font-family: var(--mono);
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.55);
+    text-align: center;
+    padding: 0 1rem;
+  }
+  .themed-img .bolt {
+    position: absolute;
+    font-size: clamp(3rem, 12vw, 7rem);
+    color: rgba(204, 255, 0, 0.12);
+    line-height: 1;
+  }
+  .themed-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .strike { color: var(--muted); text-decoration: line-through; font-weight: 500; }
+
+  @media (max-width: 640px) {
+    .wrap { padding: 0 18px; }
+    body { font-size: 15px; }
+  }
+</style>

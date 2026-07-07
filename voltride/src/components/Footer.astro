@@ -1,0 +1,95 @@
+---
+import { navCategories } from "../lib/store";
+let cats: Array<{ _id: string; name: string; slug: string }> = [];
+try {
+  cats = await navCategories();
+} catch {
+  cats = [];
+}
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <div class="brand">
+        <span class="brand-bolt">⚡</span>
+        <span>VOLT<span class="accent">RIDE</span></span>
+      </div>
+      <p class="tagline">Electric bikes and gear engineered to move you further, faster, and with more grin per mile.</p>
+      <p class="ships">Free shipping over $75 · 2-year battery warranty · 30-day test ride</p>
+    </div>
+
+    <div class="footer-col">
+      <h4>Ride</h4>
+      <a href="/shop">Shop All</a>
+      {cats.map((c) => <a href={`/category/${c.slug}`}>{c.name}</a>)}
+    </div>
+
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a href="/cart">Your Cart</a>
+      <span class="muted-line">Financing available at checkout</span>
+      <span class="muted-line">Secure card payments</span>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>© {year} VOLTRIDE. All systems charged.</span>
+    <span class="mono">Built headless on Wix</span>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--border);
+    margin-top: 96px;
+    padding: 56px 0 28px;
+    background: linear-gradient(180deg, transparent, rgba(204, 255, 0, 0.02));
+  }
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 40px;
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 1.15rem;
+    letter-spacing: 0.04em;
+  }
+  .brand .accent { color: var(--volt); }
+  .brand-bolt { filter: drop-shadow(0 0 8px rgba(204, 255, 0, 0.7)); }
+  .tagline { color: var(--muted); max-width: 42ch; margin: 14px 0 10px; }
+  .ships { font-family: var(--mono); font-size: 0.74rem; color: var(--volt-dim); letter-spacing: 0.04em; }
+  .footer-col { display: flex; flex-direction: column; gap: 10px; }
+  .footer-col h4 {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .footer-col a { color: var(--muted); font-size: 0.9rem; transition: color 0.15s ease; }
+  .footer-col a:hover { color: var(--volt); }
+  .muted-line { color: var(--muted); font-size: 0.9rem; }
+  .footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 44px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .footer-bottom .mono { font-family: var(--mono); letter-spacing: 0.08em; }
+  @media (max-width: 760px) {
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-bottom { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>

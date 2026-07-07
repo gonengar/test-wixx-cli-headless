@@ -1,0 +1,120 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+import { WIX_APPS } from "@wix/essentials";
+import { getCategoryBySlug, productsInCategory, navCategories } from "../../lib/store";
+
+export const prerender = false;
+
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.categoryPageMetadata.pageIdentifier,
+  identifiers: {
+    collection: WIX_APPS.checkoutAndOrders.categoryPageMetadata.identifiers.collection,
+  },
+};
+
+const slug = Astro.params.collection!;
+
+let category: any = null;
+let products: any[] = [];
+let cats: Array<{ _id: string; name: string; slug: string }> = [];
+let seoTagsServiceConfig: any = null;
+
+try {
+  const [cat, config] = await Promise.all([
+    getCategoryBySlug(slug),
+    loadSEOTagsServiceConfig({
+      pageUrl: Astro.url.href,
+      itemType: seoTags.ItemType.STORES_CATEGORY,
+      itemData: { slug },
+    }),
+  ]);
+  category = cat;
+  seoTagsServiceConfig = config;
+} catch (err) {
+  console.error("category load failed", err);
+}
+
+if (!category) {
+  return new Response(null, { status: 404, statusText: "Category not found" });
+}
+
+try {
+  products = await productsInCategory(category._id);
+} catch (err) {
+  console.error("category products failed", err);
+}
+try {
+  cats = await navCategories();
+} catch (err) {
+  console.error("category nav failed", err);
+}
+
+const catName = category?.name ?? "Collection";
+const catDesc = category?.description ?? "";
+---
+
+<Layout title={`${catName} — VOLTRIDE`} description={catDesc}>
+  {seoTagsServiceConfig && <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />}
+
+  <section class="wrap page-head">
+    <p class="eyebrow"><a href="/shop">Shop</a> / {catName}</p>
+    <h1>{catName}</h1>
+    {catDesc && <p class="lead">{catDesc}</p>}
+    {
+      cats.length > 1 && (
+        <div class="filters">
+          <a class="chip" href="/shop">All</a>
+          {cats.map((c) => (
+            <a class={`chip ${c.slug === slug ? "active" : ""}`} href={`/category/${c.slug}`}>{c.name}</a>
+          ))}
+        </div>
+      )
+    }
+  </section>
+
+  <section class="wrap">
+    {
+      products.length ? (
+        <div class="grid">
+          {products.map((p) => <ProductCard product={p} />)}
+        </div>
+      ) : (
+        <div class="empty-note">
+          <p>No products in this category yet.</p>
+          <a href="/shop" class="btn btn-ghost">Browse everything</a>
+        </div>
+      )
+    }
+  </section>
+</Layout>
+
+<style>
+  .page-head { padding: 56px 0 30px; }
+  .page-head .eyebrow a:hover { text-decoration: underline; }
+  .page-head h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); margin: 10px 0; }
+  .lead { color: var(--muted); font-size: 1.05rem; max-width: 60ch; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .chip {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 0.5em 1em;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    color: var(--muted);
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+  .chip:hover { border-color: var(--volt); color: var(--volt); }
+  .chip.active { background: var(--volt); color: #0a0a0a; border-color: var(--volt); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; padding-bottom: 20px; }
+  .empty-note { color: var(--muted); display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>

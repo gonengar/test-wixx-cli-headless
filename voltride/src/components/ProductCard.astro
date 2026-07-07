@@ -1,0 +1,76 @@
+---
+import ThemedImage from "./ThemedImage.astro";
+import { priceInfo, imgSrc } from "../lib/store";
+
+interface Props {
+  product: any;
+}
+const { product } = Astro.props;
+const p = priceInfo(product);
+const src = imgSrc(product?.media?.main, 700, 700);
+const outOfStock = product?.inventory?.availabilityStatus === "OUT_OF_STOCK";
+const hasOptions = Array.isArray(product?.options) && product.options.length > 0;
+---
+
+<a class="card" href={`/product/${product.slug}`}>
+  <div class="card-media">
+    <ThemedImage src={src} alt={product.name} label={product.name} />
+    {p.compareAt && <span class="deal">Save {Math.round(((Number(p.compareAt) - Number(p.amount)) / Number(p.compareAt)) * 100)}%</span>}
+    {outOfStock && <span class="soldout">Sold out</span>}
+  </div>
+  <div class="card-body">
+    <h3 class="card-name">{product.name}</h3>
+    <div class="card-meta">
+      <span class="price">
+        {p.display}
+        {p.compareAt && <span class="strike">{`$${Number(p.compareAt).toLocaleString("en-US")}`}</span>}
+      </span>
+      {hasOptions && <span class="opt-note">{product.options.map((o: any) => o.name).join(" · ")}</span>}
+    </div>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+  .card-media { position: relative; }
+  .card-media :global(.themed-img) { border: none; border-radius: 0; }
+  .deal, .soldout {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0.35em 0.6em;
+    border-radius: 6px;
+  }
+  .deal { background: var(--volt); color: #0a0a0a; }
+  .soldout { background: rgba(8, 8, 12, 0.85); color: var(--danger); border: 1px solid rgba(255, 84, 112, 0.5); top: auto; bottom: 12px; }
+  .card-body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+  .card-name { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.01em; }
+  .card-meta { display: flex; flex-direction: column; gap: 4px; }
+  .price { font-size: 1.05rem; font-weight: 800; color: var(--volt); display: flex; align-items: baseline; gap: 8px; }
+  .price .strike { font-size: 0.85rem; }
+  .opt-note {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+</style>

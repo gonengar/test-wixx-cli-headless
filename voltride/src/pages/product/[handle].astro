@@ -1,0 +1,296 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import ThemedImage from "../../components/ThemedImage.astro";
+import AddToCart from "../../components/AddToCart.tsx";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+import { WIX_APPS } from "@wix/essentials";
+import {
+  getProductBySlug,
+  getVariants,
+  navCategories,
+  relatedProducts,
+  richParagraphs,
+  imgSrc,
+  priceInfo,
+  money,
+} from "../../lib/store";
+
+export const prerender = false;
+
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.productPageMetadata.pageIdentifier,
+  identifiers: {
+    handle: WIX_APPS.checkoutAndOrders.productPageMetadata.identifiers.handle,
+  },
+};
+
+const handle = Astro.params.handle!;
+
+let product: any = null;
+let seoTagsServiceConfig: any = null;
+try {
+  const [p, config] = await Promise.all([
+    getProductBySlug(handle),
+    loadSEOTagsServiceConfig({
+      pageUrl: Astro.url.href,
+      itemType: seoTags.ItemType.STORES_PRODUCT,
+      itemData: { slug: handle },
+    }),
+  ]);
+  product = p;
+  seoTagsServiceConfig = config;
+} catch (err) {
+  console.error("product load failed", err);
+}
+
+if (!product) {
+  return new Response(null, { status: 404, statusText: "Product not found" });
+}
+
+let variantsRaw: any[] = [];
+let cats: Array<{ _id: string; name: string; slug: string }> = [];
+try {
+  variantsRaw = await getVariants(product._id);
+} catch (err) {
+  console.error("variants load failed", err);
+}
+try {
+  cats = await navCategories();
+} catch (err) {
+  console.error("nav load failed", err);
+}
+
+const navIds = new Set(cats.map((c) => c._id));
+let related: any[] = [];
+try {
+  related = await relatedProducts(product, navIds, 4);
+} catch (err) {
+  console.error("related load failed", err);
+}
+
+// Options for the buyer-facing selectors.
+const options = (product.options ?? []).map((o: any) => ({
+  name: o.name,
+  choices: (o.choicesSettings?.choices ?? []).map((c: any) => c.name),
+}));
+
+// Normalize variants for the add-to-cart island.
+const variants = variantsRaw.length
+  ? variantsRaw.map((v: any) => ({
+      variantId: v.variantId ?? v._id,
+      choices: Object.fromEntries(
+        (v.optionChoices ?? []).map((oc: any) => [
+          oc.optionChoiceNames?.optionName,
+          oc.optionChoiceNames?.choiceName,
+        ])
+      ),
+      price: v.price?.actualPrice?.amount ?? priceInfo(product).amount ?? "0",
+      compareAt: v.price?.compareAtPrice?.amount ?? null,
+      inStock: v.inventoryStatus?.inStock ?? product.inventory?.availabilityStatus !== "OUT_OF_STOCK",
+    }))
+  : [
+      {
+        variantId: product._id,
+        choices: {},
+        price: priceInfo(product).amount ?? "0",
+        compareAt: priceInfo(product).compareAt,
+        inStock: product.inventory?.availabilityStatus !== "OUT_OF_STOCK",
+      },
+    ];
+
+const paragraphs = richParagraphs(product.description);
+const intro = paragraphs[0] ?? "";
+const specs = paragraphs.slice(1);
+
+const heroSrc = imgSrc(product?.media?.main, 900, 900);
+
+// Breadcrumb category (the named category this product belongs to).
+const prodCatIds: string[] = (product?.directCategoriesInfo?.categories ?? [])
+  .map((c: any) => c?._id ?? c?.id)
+  .filter(Boolean);
+const crumbCat = cats.find((c) => prodCatIds.includes(c._id));
+
+const p = priceInfo(product);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: (product.plainDescription || intro || "").replace(/<[^>]+>/g, "").slice(0, 400),
+  offers: {
+    "@type": "Offer",
+    price: Number(p.amount || 0),
+    priceCurrency: "USD",
+    availability:
+      product.inventory?.availabilityStatus === "OUT_OF_STOCK"
+        ? "https://schema.org/OutOfStock"
+        : "https://schema.org/InStock",
+  },
+};
+---
+
+<Layout title={`${product.name} — VOLTRIDE`} description={intro.slice(0, 160)}>
+  {seoTagsServiceConfig && <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />}
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+  <section class="wrap detail">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/shop">Shop</a>
+      {crumbCat && <><span>/</span><a href={`/category/${crumbCat.slug}`}>{crumbCat.name}</a></>}
+      <span>/</span><span class="here">{product.name}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="media-col">
+        <ThemedImage src={heroSrc} alt={product.name} label={product.name} class="hero-media" />
+        <div class="trust">
+          <span>🚚 Free shipping over $75</span>
+          <span>🔧 Pro-assembled &amp; tuned</span>
+          <span>↩︎ 30-day test ride</span>
+        </div>
+      </div>
+
+      <div class="buy-col">
+        {crumbCat && <p class="eyebrow">{crumbCat.name}</p>}
+        <h1>{product.name}</h1>
+        {intro && <p class="intro">{intro}</p>}
+
+        <div class="buy-panel panel">
+          <AddToCart
+            client:load
+            productId={product._id}
+            productName={product.name}
+            options={options}
+            variants={variants}
+          />
+        </div>
+
+        <div class="finance-note">
+          <span class="fn-icon">💳</span>
+          <div>
+            <strong>Flexible payment.</strong> Pay by card, or split it into low monthly
+            payments with financing — selected securely at checkout.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {
+      specs.length > 0 && (
+        <div class="specs">
+          <div class="specs-head">
+            <p class="eyebrow">Under the hood</p>
+            <h2>Specifications</h2>
+          </div>
+          <ul class="spec-list">
+            {specs.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <div class="related">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Pairs well with</p>
+              <h2>You might also like</h2>
+            </div>
+          </div>
+          <div class="grid">
+            {related.map((rp) => <ProductCard product={rp} />)}
+          </div>
+        </div>
+      )
+    }
+  </section>
+</Layout>
+
+<style>
+  .detail { padding: 32px 0 20px; }
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 26px;
+    flex-wrap: wrap;
+  }
+  .crumbs a:hover { color: var(--volt); }
+  .crumbs .here { color: var(--text); }
+
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .media-col { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 16px; }
+  .media-col :global(.hero-media) { aspect-ratio: 1 / 1; }
+  .trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .buy-col { display: flex; flex-direction: column; gap: 16px; }
+  .buy-col h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); }
+  .intro { color: var(--muted); font-size: 1.05rem; line-height: 1.65; margin: 0; }
+  .buy-panel { padding: 26px; margin-top: 6px; }
+
+  .finance-note {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    background: rgba(204, 255, 0, 0.03);
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .finance-note strong { color: var(--text); }
+  .fn-icon { font-size: 1.2rem; }
+
+  .specs { margin-top: 72px; }
+  .specs-head h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); margin-top: 8px; }
+  .spec-list {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .spec-list li {
+    padding: 16px 18px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--volt);
+    border-radius: 10px;
+    background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    color: var(--text);
+    font-size: 0.94rem;
+    line-height: 1.55;
+  }
+
+  .related { margin-top: 76px; }
+  .section-head { margin-bottom: 24px; }
+  .section-head h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); margin-top: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  @media (max-width: 900px) {
+    .detail-grid { grid-template-columns: 1fr; gap: 28px; }
+    .media-col { position: static; }
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .spec-list { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
