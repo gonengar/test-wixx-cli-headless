@@ -1,0 +1,101 @@
+---
+// Cover image slot. Imagery is text-only for this site, so seeded entities have
+// no coverImage — we render an on-brand themed block (site design tokens) instead
+// of an empty slot or a broken <img>. If a real Wix media URL is passed (owner
+// adds one later), we render it. Deterministic hue derived from `seed`.
+interface Props {
+	src?: string | undefined;
+	seed: string;
+	label?: string | undefined;
+	ratio?: string;
+	alt?: string;
+}
+const { src, seed, label, ratio = "4 / 3", alt = "" } = Astro.props;
+
+let h = 0;
+for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+const hue = h % 360;
+const hue2 = (hue + 38) % 360;
+const angle = 115 + (h % 50);
+---
+
+{
+	src ? (
+		<div class="cover" style={`aspect-ratio:${ratio}`}>
+			<img src={src} alt={alt} loading="lazy" />
+		</div>
+	) : (
+		<div
+			class="cover cover-themed"
+			style={`aspect-ratio:${ratio};--h:${hue};--h2:${hue2};--angle:${angle}deg`}
+			role="img"
+			aria-label={label ? `${label} — placeholder artwork` : "placeholder artwork"}
+		>
+			<span class="cover-grain" aria-hidden="true" />
+			<span class="cover-aperture" aria-hidden="true" />
+			{label && <span class="cover-label">{label}</span>}
+		</div>
+	)
+}
+
+<style>
+	.cover {
+		position: relative;
+		width: 100%;
+		overflow: hidden;
+		border-radius: var(--radius);
+		background: var(--surface-2);
+	}
+	.cover img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+	}
+	.cover-themed {
+		background: linear-gradient(
+			var(--angle),
+			hsl(var(--h) 32% 16%),
+			hsl(var(--h2) 26% 9%)
+		);
+		display: grid;
+		place-items: center;
+	}
+	.cover-grain {
+		position: absolute;
+		inset: 0;
+		background-image: radial-gradient(
+			hsl(var(--h) 45% 60% / 0.14) 1px,
+			transparent 1px
+		);
+		background-size: 7px 7px;
+		mix-blend-mode: screen;
+	}
+	.cover-aperture {
+		width: 34%;
+		max-width: 120px;
+		aspect-ratio: 1;
+		border-radius: 50%;
+		border: 1px solid hsl(var(--h) 40% 70% / 0.35);
+		box-shadow:
+			inset 0 0 0 6px hsl(var(--h) 30% 40% / 0.18),
+			0 0 40px hsl(var(--h) 40% 30% / 0.35);
+		position: relative;
+	}
+	.cover-aperture::after {
+		content: "";
+		position: absolute;
+		inset: 30%;
+		border-radius: 50%;
+		background: hsl(var(--h) 45% 72% / 0.12);
+	}
+	.cover-label {
+		position: absolute;
+		bottom: 0.9rem;
+		left: 1rem;
+		font-size: 0.72rem;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+</style>

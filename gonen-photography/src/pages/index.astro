@@ -1,0 +1,196 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { loadPortfolio, projectsInCollection } from "../lib/portfolio";
+
+const { projects, collections } = await loadPortfolio();
+
+// "Latest" is a live slice of the query result — never a pinned list.
+const featured = projects.slice(0, 3);
+
+const collectionTitleById = new Map(
+	collections.map((c) => [c._id ?? "", c.title ?? "Untitled"]),
+);
+const titleFor = (p: (typeof projects)[number]) =>
+	p.collectionIds?.map((id) => collectionTitleById.get(id)).find(Boolean);
+---
+
+<Layout title="Gonen Photography — Portfolio">
+	<section class="hero">
+		<div class="wrap hero-inner">
+			<p class="eyebrow">Photographer · Portraits · Landscapes · Street</p>
+			<h1>
+				Light, patience,<br />and the moment before it&nbsp;passes.
+			</h1>
+			<p class="lede">
+				I'm Gonen — a photographer working across portrait, landscape, and
+				street. This is a selection of recent series, shot on location and in
+				the studio.
+			</p>
+			<div class="hero-actions">
+				<a class="btn" href="/work">View the work</a>
+				<a class="btn-plain" href="/about">About me →</a>
+			</div>
+		</div>
+		<div class="hero-glow" aria-hidden="true"></div>
+	</section>
+
+	{
+		collections.length > 0 && (
+			<section class="section collections">
+				<div class="wrap">
+					<div class="section-head">
+						<h2>Collections</h2>
+						<a class="btn-plain" href="/work">
+							All work →
+						</a>
+					</div>
+					<div class="col-grid">
+						{collections.map((c) => {
+							const count = projectsInCollection(projects, c._id).length;
+							return (
+								<a class="col-card" href={`/work#${c.slug ?? c._id}`}>
+									<h3>{c.title}</h3>
+									{c.description && <p class="muted">{c.description}</p>}
+									<span class="col-count">
+										{count} {count === 1 ? "project" : "projects"}
+									</span>
+								</a>
+							);
+						})}
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	<section class="section featured">
+		<div class="wrap">
+			<div class="section-head">
+				<h2>Latest work</h2>
+				<a class="btn-plain" href="/work">See all →</a>
+			</div>
+			{
+				featured.length > 0 ? (
+					<div class="grid">
+						{featured.map((p) => (
+							<ProjectCard project={p} collectionTitle={titleFor(p)} />
+						))}
+					</div>
+				) : (
+					<p class="muted empty">
+						Projects are on their way — check back shortly.
+					</p>
+				)
+			}
+		</div>
+	</section>
+</Layout>
+
+<style>
+	.hero {
+		position: relative;
+		overflow: hidden;
+		border-bottom: 1px solid var(--line);
+	}
+	.hero-inner {
+		padding-block: clamp(4rem, 12vw, 9rem);
+		position: relative;
+		z-index: 1;
+		max-width: 900px;
+	}
+	.hero h1 {
+		margin-bottom: 1.2rem;
+	}
+	.lede {
+		font-size: 1.15rem;
+		color: var(--muted);
+		max-width: 46ch;
+		margin-bottom: 2rem;
+	}
+	.hero-actions {
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		flex-wrap: wrap;
+	}
+	.hero-glow {
+		position: absolute;
+		top: -30%;
+		right: -10%;
+		width: 55vw;
+		height: 55vw;
+		max-width: 700px;
+		max-height: 700px;
+		background: radial-gradient(
+			circle,
+			var(--accent-soft),
+			transparent 62%
+		);
+		z-index: 0;
+		pointer-events: none;
+	}
+
+	.section-head {
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		margin-bottom: 2rem;
+		border-bottom: 1px solid var(--line);
+		padding-bottom: 1rem;
+	}
+	.section-head h2 {
+		margin: 0;
+	}
+
+	.col-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 1px;
+		background: var(--line);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		overflow: hidden;
+	}
+	.col-card {
+		background: var(--surface);
+		padding: 1.6rem;
+		text-decoration: none;
+		color: inherit;
+		display: flex;
+		flex-direction: column;
+		gap: 0.4rem;
+		transition: background 0.18s ease;
+	}
+	.col-card:hover {
+		background: var(--surface-2);
+	}
+	.col-card h3 {
+		margin: 0;
+	}
+	.col-card p {
+		font-size: 0.92rem;
+		margin: 0;
+	}
+	.col-count {
+		margin-top: auto;
+		padding-top: 0.8rem;
+		font-size: 0.78rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 2.4rem 2rem;
+	}
+	.empty {
+		padding: 2rem 0;
+	}
+	.featured {
+		padding-top: 0;
+	}
+</style>

@@ -1,0 +1,90 @@
+---
+import Cover from "./Cover.astro";
+import { media } from "@wix/sdk";
+import type { Project } from "../lib/portfolio";
+
+interface Props {
+	project: Project;
+	collectionTitle?: string | undefined;
+}
+const { project, collectionTitle } = Astro.props;
+
+const slug = project.slug ?? project._id ?? "";
+// coverImage.imageInfo is a bare wix media string (no .url) — resolve via SDK.
+const coverId = project.coverImage?.imageInfo;
+const cover = coverId
+	? media.getScaledToFillImageUrl(coverId, 900, 675, {})
+	: undefined;
+const year = project.details?.find((d) => d?.label === "Year")?.text;
+---
+
+<a class="card" href={`/work/${slug}`}>
+	<Cover
+		src={cover}
+		seed={project._id ?? project.title ?? slug}
+		label={collectionTitle}
+		alt={project.title ?? ""}
+	/>
+	<div class="card-body">
+		<div class="card-meta">
+			{collectionTitle && <span class="tag">{collectionTitle}</span>}
+			{year && <span class="muted year">{year}</span>}
+		</div>
+		<h3 class="card-title">{project.title}</h3>
+		{project.description && <p class="card-desc">{project.description}</p>}
+		<span class="card-cta">View project →</span>
+	</div>
+</a>
+
+<style>
+	.card {
+		display: flex;
+		flex-direction: column;
+		text-decoration: none;
+		color: inherit;
+		group: card;
+	}
+	.card :global(.cover) {
+		transition: transform 0.4s ease;
+	}
+	.card:hover :global(.cover) {
+		transform: scale(1.015);
+	}
+	.card-body {
+		padding-top: 1rem;
+	}
+	.card-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		margin-bottom: 0.5rem;
+	}
+	.tag {
+		font-size: 0.68rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--accent);
+	}
+	.year {
+		font-size: 0.8rem;
+	}
+	.card-title {
+		margin: 0 0 0.4rem;
+		font-size: 1.35rem;
+	}
+	.card-desc {
+		color: var(--muted);
+		font-size: 0.95rem;
+		margin: 0 0 0.7rem;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.card-cta {
+		font-size: 0.85rem;
+		color: var(--text);
+		border-bottom: 1px solid var(--accent);
+		padding-bottom: 2px;
+	}
+</style>

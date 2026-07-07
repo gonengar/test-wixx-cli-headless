@@ -1,0 +1,147 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { loadPortfolio, projectsInCollection } from "../../lib/portfolio";
+
+const { projects, collections } = await loadPortfolio();
+
+// Projects that belong to no visible collection still deserve a home.
+const grouped = collections.map((c) => ({
+	collection: c,
+	items: projectsInCollection(projects, c._id),
+}));
+const groupedIds = new Set(
+	grouped.flatMap((g) => g.items.map((p) => p._id)),
+);
+const ungrouped = projects.filter((p) => !groupedIds.has(p._id));
+---
+
+<Layout
+	title="Work — Gonen Photography"
+	description="Selected photography projects grouped by collection: portraits, landscapes, and street."
+>
+	<section class="work-head">
+		<div class="wrap">
+			<p class="eyebrow">Portfolio</p>
+			<h1>Selected work</h1>
+			<p class="lede muted">
+				{projects.length} projects across {collections.length} collections. Jump
+				to a collection or scroll through everything.
+			</p>
+			{
+				collections.length > 0 && (
+					<nav class="filter" aria-label="Collections">
+						{collections.map((c) => (
+							<a class="chip" href={`#${c.slug ?? c._id}`}>
+								{c.title}
+							</a>
+						))}
+					</nav>
+				)
+			}
+		</div>
+	</section>
+
+	{
+		grouped.map(
+			({ collection, items }) =>
+				items.length > 0 && (
+					<section class="section col-section" id={collection.slug ?? collection._id ?? undefined}>
+						<div class="wrap">
+							<div class="col-head">
+								<h2>{collection.title}</h2>
+								{collection.description && (
+									<p class="muted col-desc">{collection.description}</p>
+								)}
+							</div>
+							<div class="grid">
+								{items.map((p) => (
+									<ProjectCard project={p} collectionTitle={collection.title ?? undefined} />
+								))}
+							</div>
+						</div>
+					</section>
+				),
+		)
+	}
+
+	{
+		ungrouped.length > 0 && (
+			<section class="section col-section" id="other">
+				<div class="wrap">
+					<div class="col-head">
+						<h2>Other work</h2>
+					</div>
+					<div class="grid">
+						{ungrouped.map((p) => (
+							<ProjectCard project={p} />
+						))}
+					</div>
+				</div>
+			</section>
+		)
+	}
+
+	{
+		projects.length === 0 && (
+			<section class="section">
+				<div class="wrap">
+					<p class="muted">No projects published yet.</p>
+				</div>
+			</section>
+		)
+	}
+</Layout>
+
+<style>
+	.work-head {
+		padding-block: clamp(3rem, 8vw, 5rem) 1rem;
+		border-bottom: 1px solid var(--line);
+	}
+	.work-head h1 {
+		margin-bottom: 0.6rem;
+	}
+	.lede {
+		max-width: 52ch;
+		font-size: 1.05rem;
+	}
+	.filter {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+		margin-top: 1.8rem;
+	}
+	.chip {
+		text-decoration: none;
+		color: var(--muted);
+		font-size: 0.85rem;
+		letter-spacing: 0.04em;
+		padding: 0.4rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		transition: color 0.18s ease, border-color 0.18s ease;
+	}
+	.chip:hover {
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+	.col-section {
+		padding-block: clamp(2.5rem, 6vw, 4rem);
+		scroll-margin-top: 90px;
+	}
+	.col-head {
+		margin-bottom: 2rem;
+	}
+	.col-head h2 {
+		margin-bottom: 0.4rem;
+	}
+	.col-desc {
+		max-width: 56ch;
+		margin: 0;
+	}
+	.grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+		gap: 2.4rem 2rem;
+	}
+</style>

@@ -1,0 +1,317 @@
+---
+// Shared site layout: global design tokens, site header/nav, and footer.
+// Per-page <title>/description come in as props; managed-Astro injects SEO
+// tags for main pages automatically, these give each page a sensible default.
+interface Props {
+	title?: string;
+	description?: string;
+}
+const {
+	title = "Gonen Photography",
+	description = "Photography portfolio of Gonen — portraits, landscapes, and street work.",
+} = Astro.props;
+
+const nav = [
+	{ href: "/", label: "Home" },
+	{ href: "/work", label: "Work" },
+	{ href: "/about", label: "About" },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) =>
+	href === "/" ? path === "/" : path.startsWith(href);
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		<meta name="description" content={description} />
+	</head>
+	<body>
+		<a class="skip-link" href="#main">Skip to content</a>
+		<header class="site-header">
+			<div class="wrap header-inner">
+				<a class="brand" href="/">
+					<span class="brand-mark">GP</span>
+					<span class="brand-name">Gonen Photography</span>
+				</a>
+				<nav class="site-nav" aria-label="Primary">
+					{
+						nav.map((item) => (
+							<a
+								href={item.href}
+								class:list={["nav-link", { active: isActive(item.href) }]}
+								aria-current={isActive(item.href) ? "page" : undefined}
+							>
+								{item.label}
+							</a>
+						))
+					}
+				</nav>
+			</div>
+		</header>
+
+		<main id="main">
+			<slot />
+		</main>
+
+		<footer class="site-footer">
+			<div class="wrap footer-inner">
+				<div>
+					<p class="footer-brand">Gonen Photography</p>
+					<p class="muted">Portraits · Landscapes · Street</p>
+				</div>
+				<div class="footer-links">
+					{
+						nav.map((item) => (
+							<a href={item.href} class="footer-link">
+								{item.label}
+							</a>
+						))
+					}
+				</div>
+				<p class="muted footer-copy">© {year} Gonen Photography</p>
+			</div>
+		</footer>
+	</body>
+</html>
+
+<style is:global>
+	:root {
+		--bg: #0e0e10;
+		--surface: #16161a;
+		--surface-2: #1e1e24;
+		--text: #f4f4f2;
+		--muted: #9a9a97;
+		--line: rgba(255, 255, 255, 0.1);
+		--accent: #c9a26b;
+		--accent-soft: rgba(201, 162, 107, 0.14);
+		--maxw: 1180px;
+		--radius: 4px;
+		--font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia,
+			"Times New Roman", serif;
+		--font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+			Helvetica, Arial, sans-serif;
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	html,
+	body {
+		margin: 0;
+		padding: 0;
+	}
+
+	body {
+		background: var(--bg);
+		color: var(--text);
+		font-family: var(--font-sans);
+		font-size: 17px;
+		line-height: 1.65;
+		-webkit-font-smoothing: antialiased;
+		display: flex;
+		flex-direction: column;
+		min-height: 100vh;
+	}
+
+	main {
+		flex: 1 0 auto;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--font-serif);
+		font-weight: 500;
+		line-height: 1.12;
+		letter-spacing: -0.01em;
+		margin: 0 0 0.4em;
+	}
+
+	h1 {
+		font-size: clamp(2.4rem, 6vw, 4rem);
+	}
+	h2 {
+		font-size: clamp(1.6rem, 3.5vw, 2.3rem);
+	}
+	h3 {
+		font-size: 1.25rem;
+	}
+
+	p {
+		margin: 0 0 1rem;
+	}
+
+	a {
+		color: inherit;
+	}
+
+	.wrap {
+		width: 100%;
+		max-width: var(--maxw);
+		margin: 0 auto;
+		padding-inline: clamp(1.2rem, 4vw, 2.5rem);
+	}
+
+	.muted {
+		color: var(--muted);
+	}
+
+	.eyebrow {
+		text-transform: uppercase;
+		letter-spacing: 0.22em;
+		font-size: 0.72rem;
+		color: var(--accent);
+		margin: 0 0 1rem;
+		font-weight: 600;
+	}
+
+	.skip-link {
+		position: absolute;
+		left: -9999px;
+		top: 0;
+		background: var(--accent);
+		color: #111;
+		padding: 0.6rem 1rem;
+		z-index: 100;
+	}
+	.skip-link:focus {
+		left: 1rem;
+		top: 1rem;
+	}
+
+	/* Header */
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 50;
+		background: rgba(14, 14, 16, 0.82);
+		backdrop-filter: blur(10px);
+		border-bottom: 1px solid var(--line);
+	}
+	.header-inner {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		height: 68px;
+	}
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		text-decoration: none;
+	}
+	.brand-mark {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border: 1px solid var(--accent);
+		color: var(--accent);
+		font-family: var(--font-serif);
+		font-size: 0.95rem;
+		border-radius: 2px;
+	}
+	.brand-name {
+		font-family: var(--font-serif);
+		font-size: 1.1rem;
+		letter-spacing: 0.02em;
+	}
+	.site-nav {
+		display: flex;
+		gap: clamp(1rem, 3vw, 2.2rem);
+	}
+	.nav-link {
+		text-decoration: none;
+		color: var(--muted);
+		font-size: 0.95rem;
+		letter-spacing: 0.03em;
+		padding: 0.25rem 0;
+		border-bottom: 1px solid transparent;
+		transition: color 0.18s ease, border-color 0.18s ease;
+	}
+	.nav-link:hover {
+		color: var(--text);
+	}
+	.nav-link.active {
+		color: var(--text);
+		border-bottom-color: var(--accent);
+	}
+
+	/* Footer */
+	.site-footer {
+		border-top: 1px solid var(--line);
+		margin-top: 5rem;
+		padding-block: 2.4rem;
+	}
+	.footer-inner {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1.4rem 2rem;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.footer-brand {
+		font-family: var(--font-serif);
+		font-size: 1.15rem;
+		margin: 0 0 0.15rem;
+	}
+	.footer-links {
+		display: flex;
+		gap: 1.4rem;
+	}
+	.footer-link {
+		text-decoration: none;
+		color: var(--muted);
+		font-size: 0.9rem;
+	}
+	.footer-link:hover {
+		color: var(--text);
+	}
+	.footer-copy {
+		font-size: 0.85rem;
+		margin: 0;
+	}
+
+	/* Shared building blocks */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		text-decoration: none;
+		font-size: 0.9rem;
+		letter-spacing: 0.04em;
+		padding: 0.7rem 1.4rem;
+		border: 1px solid var(--accent);
+		color: var(--accent);
+		border-radius: 2px;
+		transition: background 0.18s ease, color 0.18s ease;
+	}
+	.btn:hover {
+		background: var(--accent);
+		color: #111;
+	}
+	.btn-plain {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		text-decoration: none;
+		color: var(--muted);
+		font-size: 0.9rem;
+		transition: color 0.18s ease;
+	}
+	.btn-plain:hover {
+		color: var(--accent);
+	}
+
+	.section {
+		padding-block: clamp(3rem, 7vw, 5.5rem);
+	}
+</style>
