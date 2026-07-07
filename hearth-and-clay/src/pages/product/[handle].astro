@@ -1,0 +1,147 @@
+---
+import { WIX_APPS } from "@wix/essentials";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+import Layout from "../../layouts/Layout.astro";
+import AddToCart from "../../components/AddToCart.tsx";
+import { getProductBySlug, variantOptions, formatPrice, gradientFor, imgSrc } from "../../lib/store";
+
+// Register the route so its SEO tags are owner-editable in the dashboard.
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.productPageMetadata.pageIdentifier,
+  identifiers: {
+    handle: WIX_APPS.checkoutAndOrders.productPageMetadata.identifiers.handle,
+  },
+};
+
+const handle = Astro.params.handle!;
+const [product, seoTagsServiceConfig] = await Promise.all([
+  getProductBySlug(handle),
+  loadSEOTagsServiceConfig({
+    pageUrl: Astro.url.href,
+    itemType: seoTags.ItemType.STORES_PRODUCT,
+    itemData: { slug: handle },
+  }),
+]);
+
+if (!product) return new Response(null, { status: 404 });
+
+const variants = await variantOptions(product);
+const optionName = product?.options?.[0]?.name ?? null;
+
+const price = formatPrice(product?.actualPriceRange?.minValue?.amount);
+const compareAt = formatPrice(product?.compareAtPriceRange?.minValue?.amount);
+const image = imgSrc(product?.media?.main, 1000, 1000);
+const inStock =
+  product?.inventory?.availabilityStatus !== "OUT_OF_STOCK" && variants.some((v) => v.inStock);
+const grad = gradientFor(product.slug || product.name);
+
+const paragraphs: string[] = (product?.plainDescription ?? "")
+  .split(/\n+/)
+  .map((s: string) => s.trim())
+  .filter(Boolean);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product?.plainDescription ?? "",
+  offers: {
+    "@type": "Offer",
+    price: product?.actualPriceRange?.minValue?.amount ?? undefined,
+    priceCurrency: "USD",
+    availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+  },
+};
+---
+
+<Layout>
+  <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} is:inline />
+
+  <section class="wrap pdp">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/shop">Shop</a><span aria-hidden="true">/</span><span>{product.name}</span>
+    </nav>
+
+    <div class="pdp-grid">
+      <div class="pdp-media" style={image ? "background: var(--sand)" : `background:${grad}`}>
+        {
+          image ? (
+            <img src={image} alt={product.name} />
+          ) : (
+            <svg class="vessel" viewBox="0 0 100 100" aria-hidden="true">
+              <path
+                d="M35 30 Q34 25 38 24 L62 24 Q66 25 65 30 Q78 40 74 60 Q70 82 50 82 Q30 82 26 60 Q22 40 35 30 Z"
+                fill="rgba(255,255,255,0.55)"
+                stroke="rgba(43,39,35,0.28)"
+                stroke-width="1.5"
+              />
+              <ellipse cx="50" cy="27" rx="15" ry="4" fill="rgba(43,39,35,0.14)" />
+            </svg>
+          )
+        }
+      </div>
+
+      <div class="pdp-info">
+        <h1>{product.name}</h1>
+        <div class="pdp-price">
+          <span>{price}</span>
+          {compareAt && <s>{compareAt}</s>}
+        </div>
+        <p class={`pdp-stock ${inStock ? "in" : "out"}`}>
+          {inStock ? "In stock · made to order" : "Currently sold out"}
+        </p>
+
+        {paragraphs.map((p) => <p class="pdp-desc">{p}</p>)}
+
+        <div class="pdp-buy">
+          <AddToCart client:load productId={product._id} optionName={optionName} variants={variants} />
+        </div>
+
+        <ul class="pdp-notes">
+          <li>Wheel-thrown stoneware — slight variations are the mark of the handmade.</li>
+          <li>Food-safe · microwave &amp; dishwasher friendly.</li>
+          <li>Ships in 1–2 weeks · carefully packed.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .pdp { padding-top: 34px; }
+  .crumbs { display: flex; gap: 10px; color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+  .crumbs a:hover { color: var(--clay-dark); }
+  .pdp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .pdp-media {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: sticky;
+    top: 88px;
+  }
+  .pdp-media img { width: 100%; height: 100%; object-fit: cover; }
+  .pdp-media .vessel { width: 52%; height: 52%; filter: drop-shadow(0 10px 16px rgba(43,39,35,0.14)); }
+  .pdp-info h1 { font-size: clamp(1.8rem, 4vw, 2.7rem); }
+  .pdp-price { display: flex; gap: 12px; align-items: baseline; font-size: 1.4rem; font-weight: 500; margin-bottom: 6px; }
+  .pdp-price s { color: var(--muted); font-size: 1.1rem; font-weight: 400; }
+  .pdp-stock { font-size: 0.9rem; margin: 0 0 22px; }
+  .pdp-stock.in { color: var(--sage); }
+  .pdp-stock.out { color: var(--clay-dark); }
+  .pdp-desc { color: var(--ink); margin: 0 0 14px; max-width: 52ch; }
+  .pdp-buy { margin: 26px 0 30px; max-width: 420px; }
+  .pdp-notes { list-style: none; margin: 0; padding: 22px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.92rem; display: flex; flex-direction: column; gap: 8px; }
+  .pdp-notes li { padding-left: 20px; position: relative; }
+  .pdp-notes li::before { content: "·"; position: absolute; left: 6px; color: var(--clay); font-weight: 700; }
+
+  @media (max-width: 820px) {
+    .pdp-grid { grid-template-columns: 1fr; gap: 28px; }
+    .pdp-media { position: static; }
+  }
+</style>

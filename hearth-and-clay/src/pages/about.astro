@@ -1,0 +1,51 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="About">
+  <section class="wrap about">
+    <div class="about-head">
+      <span class="eyebrow">The studio</span>
+      <h1>One potter, one wheel, one small kiln.</h1>
+    </div>
+    <div class="about-body">
+      <div class="about-art" aria-hidden="true">
+        <div class="about-disc"></div>
+      </div>
+      <div class="about-text">
+        <p>
+          Hearth &amp; Clay began as a corner of a garage and a secondhand wheel. Every
+          mug, bowl, vase and plate is still thrown here by hand, trimmed the next
+          day, bisque-fired, glazed, and fired again — a week of small decisions in
+          every piece.
+        </p>
+        <p>
+          We work in small batches so the glazes stay honest: oatmeal, sage and
+          charcoal, mixed in the studio and never quite identical from one firing to
+          the next. That variation isn't a flaw — it's the fingerprint of something
+          made by a person, for your everyday table.
+        </p>
+        <p>
+          Pieces are made to order and ship within one to two weeks. If you'd like
+          something in a particular glaze or quantity, just reach out.
+        </p>
+        <a href="/shop" class="btn">Shop the collection</a>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .about { padding-top: 56px; }
+  .about-head h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); max-width: 16ch; margin-top: 12px; }
+  .about-body { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 48px; margin-top: 40px; align-items: center; }
+  .about-art { aspect-ratio: 1 / 1; border-radius: var(--radius); background: linear-gradient(135deg, var(--sand), var(--clay)); display: flex; align-items: center; justify-content: center; }
+  .about-disc {
+    width: 55%; height: 55%; border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #f2ece0, var(--clay-dark) 92%);
+    box-shadow: inset 0 8px 26px rgba(43,39,35,0.22), 0 20px 40px rgba(43,39,35,0.14);
+  }
+  .about-text p { font-size: 1.08rem; color: var(--ink); margin: 0 0 18px; }
+  .about-text .btn { margin-top: 10px; }
+  @media (max-width: 820px) { .about-body { grid-template-columns: 1fr; gap: 28px; } }
+</style>

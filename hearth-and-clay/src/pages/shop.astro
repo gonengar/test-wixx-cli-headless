@@ -1,0 +1,77 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { listProducts, listCategories } from "../lib/store";
+
+const [products, cats] = await Promise.all([listProducts(), listCategories()]);
+---
+
+<Layout title="Shop" description="Browse the full Hearth & Clay collection of handmade ceramics.">
+  <section class="wrap page-head">
+    <span class="eyebrow">The collection</span>
+    <h1>Shop everything</h1>
+    <p>{products.length} handmade {products.length === 1 ? "piece" : "pieces"}, thrown and glazed in the studio.</p>
+  </section>
+
+  {
+    cats.length > 1 && (
+      <nav class="wrap catbar" aria-label="Categories">
+        <a class="catbar-link is-active" href="/shop">All</a>
+        {cats.map((c) => (
+          <a class="catbar-link" href={`/category/${c.slug}`}>
+            {c.name}
+          </a>
+        ))}
+      </nav>
+    )
+  }
+
+  <section class="wrap section">
+    {
+      products.length ? (
+        <div class="grid">
+          {products.map((p) => (
+            <ProductCard product={p} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">The shelves are being restocked — please check back soon.</p>
+      )
+    }
+  </section>
+</Layout>
+
+<style>
+  .page-head { padding-top: 48px; }
+  .page-head h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 12px 0 8px; }
+  .page-head p { color: var(--muted); margin: 0; }
+
+  .catbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 24px;
+  }
+  .catbar-link {
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    font-size: 0.92rem;
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .catbar-link:hover { border-color: var(--clay); }
+  .catbar-link.is-active { background: var(--charcoal); color: var(--paper); border-color: var(--charcoal); }
+
+  .section { padding-top: 26px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  .empty { color: var(--muted); }
+
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .grid { grid-template-columns: 1fr; } }
+</style>

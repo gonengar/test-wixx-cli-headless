@@ -1,0 +1,27 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Thank you">
+  <section class="wrap ty">
+    <div class="ty-mark" aria-hidden="true">✓</div>
+    <h1>Thank you!</h1>
+    <p>
+      Your order is in. Each piece is made to order and carefully packed — we'll be
+      in touch with shipping details soon.
+    </p>
+    <a href="/shop" class="btn">Continue shopping</a>
+  </section>
+</Layout>
+
+<style>
+  .ty { padding: 80px 24px; text-align: center; max-width: 560px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .ty-mark {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: var(--sage); color: #fff; font-size: 1.8rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ty h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin: 0; }
+  .ty p { color: var(--ink); margin: 0; }
+  .ty .btn { margin-top: 12px; }
+</style>

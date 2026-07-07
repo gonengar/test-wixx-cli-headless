@@ -1,0 +1,199 @@
+---
+import Layout from "../layouts/Layout.astro";
+import ProductCard from "../components/ProductCard.astro";
+import { listProducts, listCategories } from "../lib/store";
+
+const [products, cats] = await Promise.all([listProducts(), listCategories()]);
+const featured = products.slice(0, 4);
+---
+
+<Layout>
+  <section class="hero">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">Small-batch pottery</span>
+        <h1>Made by hand,<br />made to be used.</h1>
+        <p>
+          Hearth &amp; Clay is a one-potter studio throwing mugs, bowls, vases and
+          plates in small runs. Every piece carries the marks of the wheel and the
+          kiln — no two are exactly alike.
+        </p>
+        <div class="hero-actions">
+          <a href="/shop" class="btn">Shop the collection</a>
+          <a href="/about" class="btn btn--ghost">Our story</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="hero-disc disc-1"></div>
+        <div class="hero-disc disc-2"></div>
+        <div class="hero-disc disc-3"></div>
+      </div>
+    </div>
+  </section>
+
+  {
+    cats.length > 1 && (
+      <section class="wrap section">
+        <div class="cat-tiles">
+          {cats.map((c) => (
+            <a class="cat-tile" href={`/category/${c.slug}`}>
+              <span class="cat-tile-name">{c.name}</span>
+              <span class="cat-tile-arrow" aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <section class="wrap section">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Fresh from the kiln</span>
+        <h2>Featured pieces</h2>
+      </div>
+      <a href="/shop" class="see-all">View all →</a>
+    </div>
+    {
+      featured.length ? (
+        <div class="grid">
+          {featured.map((p) => (
+            <ProductCard product={p} />
+          ))}
+        </div>
+      ) : (
+        <p class="empty">New pieces are on the wheel — check back soon.</p>
+      )
+    }
+  </section>
+
+  <section class="wrap section">
+    <div class="values">
+      <div class="value">
+        <h3>Thrown, not pressed</h3>
+        <p>Each vessel is shaped on the wheel and trimmed by hand — the small variations are the signature.</p>
+      </div>
+      <div class="value">
+        <h3>Glazed in small runs</h3>
+        <p>Our oatmeal, sage and charcoal glazes are mixed in the studio and fired one batch at a time.</p>
+      </div>
+      <div class="value">
+        <h3>Built for daily use</h3>
+        <p>Food-safe, microwave- and dishwasher-friendly stoneware meant to live on your table, not a shelf.</p>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    background: linear-gradient(180deg, var(--paper), var(--cream));
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-inner {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 40px;
+    align-items: center;
+    padding: 72px 24px 84px;
+  }
+  .hero-copy h1 {
+    font-size: clamp(2.4rem, 5.4vw, 4rem);
+    margin: 14px 0 18px;
+  }
+  .hero-copy p {
+    font-size: 1.1rem;
+    color: var(--ink);
+    max-width: 46ch;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  .hero-art {
+    position: relative;
+    height: 340px;
+  }
+  .hero-disc {
+    position: absolute;
+    border-radius: 50%;
+    box-shadow: inset 0 8px 26px rgba(43, 39, 35, 0.18), 0 20px 40px rgba(43, 39, 35, 0.12);
+  }
+  .disc-1 {
+    width: 230px; height: 230px; right: 40px; top: 10px;
+    background: radial-gradient(circle at 34% 30%, #efe6d6, var(--clay) 88%);
+  }
+  .disc-2 {
+    width: 150px; height: 150px; right: 170px; top: 150px;
+    background: radial-gradient(circle at 34% 30%, #eef0e6, var(--sage) 90%);
+  }
+  .disc-3 {
+    width: 96px; height: 96px; right: 20px; top: 210px;
+    background: radial-gradient(circle at 34% 30%, #f2ece0, #9c8a70 92%);
+  }
+
+  .section { padding-top: 56px; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 26px;
+    gap: 16px;
+  }
+  .section-head h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); margin: 6px 0 0; }
+  .see-all { color: var(--clay-dark); font-weight: 500; white-space: nowrap; }
+  .see-all:hover { text-decoration: underline; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+  }
+
+  .cat-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+  .cat-tile {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 22px;
+    background: var(--sand);
+    border-radius: var(--radius);
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    color: var(--charcoal);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .cat-tile:hover { background: #dfd1ba; transform: translateY(-2px); }
+  .cat-tile-arrow { color: var(--clay-dark); }
+
+  .values {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 28px;
+    padding: 40px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .value h3 { font-size: 1.2rem; }
+  .value p { color: var(--muted); margin: 0; }
+  .empty { color: var(--muted); }
+
+  @media (max-width: 900px) {
+    .grid, .cat-tiles { grid-template-columns: repeat(2, 1fr); }
+    .values { grid-template-columns: 1fr; gap: 20px; padding: 28px; }
+  }
+  @media (max-width: 760px) {
+    .hero-inner { grid-template-columns: 1fr; padding: 48px 24px 56px; }
+    .hero-art { height: 240px; order: -1; }
+  }
+  @media (max-width: 460px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>

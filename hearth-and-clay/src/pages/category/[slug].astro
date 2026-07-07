@@ -1,0 +1,91 @@
+---
+import { WIX_APPS } from "@wix/essentials";
+import { SEO } from "@wix/seo/components";
+import { loadSEOTagsServiceConfig } from "@wix/seo/services";
+import { seoTags } from "@wix/seo";
+import Layout from "../../layouts/Layout.astro";
+import ProductCard from "../../components/ProductCard.astro";
+import { getCategoryBySlug, productsInCategory, listCategories } from "../../lib/store";
+
+// Register the category route for owner-editable SEO. The identifiers key is this
+// route's param (`slug`); its value is the Stores category slug token.
+export const wixMetadata = {
+  appDefId: WIX_APPS.checkoutAndOrders.id,
+  pageIdentifier: WIX_APPS.checkoutAndOrders.categoryPageMetadata.pageIdentifier,
+  identifiers: {
+    slug: WIX_APPS.checkoutAndOrders.categoryPageMetadata.identifiers.collection,
+  },
+};
+
+const slug = Astro.params.slug!;
+const [category, allCats, seoTagsServiceConfig] = await Promise.all([
+  getCategoryBySlug(slug),
+  listCategories(),
+  loadSEOTagsServiceConfig({
+    pageUrl: Astro.url.href,
+    itemType: seoTags.ItemType.STORES_CATEGORY,
+    itemData: { slug },
+  }),
+]);
+
+if (!category) return new Response(null, { status: 404 });
+
+const products = await productsInCategory(category._id);
+---
+
+<Layout>
+  <SEO.Tags seoTagsServiceConfig={seoTagsServiceConfig} slot="seo-tags" />
+
+  <section class="wrap page-head">
+    <span class="eyebrow">Category</span>
+    <h1>{category.name}</h1>
+    <p>{products.length} {products.length === 1 ? "piece" : "pieces"} in this collection.</p>
+  </section>
+
+  <nav class="wrap catbar" aria-label="Categories">
+    <a class="catbar-link" href="/shop">All</a>
+    {
+      allCats.map((c) => (
+        <a class={`catbar-link${c.slug === slug ? " is-active" : ""}`} href={`/category/${c.slug}`}>
+          {c.name}
+        </a>
+      ))
+    }
+  </nav>
+
+  <section class="wrap section">
+    {
+      products.length ? (
+        <div class="grid">
+          {products.map((p) => (
+            <ProductCard product={p} />
+          ))}
+        </div>
+      ) : (
+        <div class="empty">
+          <p>No pieces in this category just yet.</p>
+          <a href="/shop" class="btn btn--ghost">Browse everything</a>
+        </div>
+      )
+    }
+  </section>
+</Layout>
+
+<style>
+  .page-head { padding-top: 48px; }
+  .page-head h1 { font-size: clamp(2rem, 4vw, 3rem); margin: 12px 0 8px; }
+  .page-head p { color: var(--muted); margin: 0; }
+  .catbar { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 24px; }
+  .catbar-link {
+    padding: 8px 16px; border-radius: 999px; border: 1.5px solid var(--line);
+    background: var(--paper); font-size: 0.92rem; color: var(--ink);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .catbar-link:hover { border-color: var(--clay); }
+  .catbar-link.is-active { background: var(--charcoal); color: var(--paper); border-color: var(--charcoal); }
+  .section { padding-top: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .empty { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; color: var(--muted); }
+  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 460px) { .grid { grid-template-columns: 1fr; } }
+</style>
