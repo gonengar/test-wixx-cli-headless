@@ -1,0 +1,6 @@
+# Wix CLI transient state directories
+.wix/
+**/.wix/
+
+# Node
+node_modules/
