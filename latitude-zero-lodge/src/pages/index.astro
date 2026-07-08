@@ -1,0 +1,183 @@
+---
+import Layout from "../layouts/Layout.astro";
+import RoomCard from "../components/RoomCard.astro";
+import ExperienceRow from "../components/ExperienceRow.astro";
+import SunPosition from "../components/SunPosition.tsx";
+import { getRooms, getExperiences, getTestimonials } from "../lib/data";
+import { IMG, fit } from "../lib/images";
+import { SITE } from "../lib/site";
+import { lodgingJsonLd } from "../lib/content";
+
+const rooms = await getRooms();
+const experiences = await getExperiences();
+const testimonials = await getTestimonials();
+
+const featuredRooms = rooms.slice(0, 3);
+const featuredExp = experiences.slice(0, 4);
+const siteUrl = Astro.site ? Astro.site.toString() : Astro.url.origin;
+---
+<Layout jsonld={lodgingJsonLd(siteUrl)}>
+  <!-- Hero -->
+  <section class="hero">
+    <img class="hero__img" src={fit(IMG.hero, 1760, 1000)} alt="Latitude Zero Lodge at golden hour with the painted equator line crossing the property" fetchpriority="high" width={1760} height={1000} />
+    <span class="hero__coords">{SITE.coords}</span>
+    <div class="container hero__inner">
+      <p class="kicker kicker--light">Cloud forest eco-lodge · Ecuador</p>
+      <h1>Sleep with one foot in each hemisphere</h1>
+      <div class="hero__line" aria-hidden="true"></div>
+      <p class="lead">A cloud-forest lodge built directly on the GPS-surveyed equator line, an hour and a half northwest of Quito. Rooms in the north, rooms in the south, and a gold line running straight through the middle.</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="/rooms">Book your stay</a>
+        <a class="btn btn--ghost-light" href="/experiences">Explore experiences</a>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <!-- The Equator Concept -->
+  <section class="section">
+    <div class="container">
+      <div style="text-align:center;max-width:640px;margin:0 auto 2.6rem;">
+        <p class="kicker eyebrow-center">A line you can stand on</p>
+        <h2>The property is split clean in two</h2>
+        <p class="lead">When the land survey came back, the equator ran through the middle of the parcel. Rather than ignore it, we painted it — a thin gold line across the concrete, through the lodge, and out into the forest. It was GPS-surveyed to sub-meter accuracy: the real parallel, not the tourist marker on the highway.</p>
+      </div>
+
+      <div class="hemi">
+        <div class="hemi__side">
+          <p class="hemi__label">Northern Hemisphere</p>
+          <h3>North Wing</h3>
+          <p class="muted">Terraces face north into the valley, where morning fog pools below the railing and burns off by nine. Ten steps south of the marker post, you cross the line.</p>
+        </div>
+        <div class="hemi__divider" aria-hidden="true">
+          <div class="hemi__compass">
+            <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+              <circle cx="28" cy="28" r="24" fill="none" stroke="#EE9B00" stroke-width="2"/>
+              <path d="M28 8 L33 28 L28 48 L23 28 Z" fill="#005F73"/>
+              <path d="M8 28 L28 23 L48 28 L28 33 Z" fill="#EE9B00" opacity="0.85"/>
+              <circle cx="28" cy="28" r="3" fill="#004E5F"/>
+            </svg>
+          </div>
+        </div>
+        <div class="hemi__side hemi__side--s">
+          <p class="hemi__label">Southern Hemisphere</p>
+          <h3>South Wing</h3>
+          <p class="muted">Cabins tuck into the southern slope, wrapped in the sound of the cloud forest and the last southern light. Quiet, dim, and warm — built for long sleep.</p>
+        </div>
+      </div>
+
+      <div style="max-width:520px;margin:2.8rem auto 0;">
+        <SunPosition client:load />
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <!-- Rooms -->
+  <section class="section section--surface">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:end;justify-content:space-between;margin-bottom:2rem;">
+        <div>
+          <p class="kicker">Where you'll sleep</p>
+          <h2>Rooms in both hemispheres</h2>
+        </div>
+        <a class="btn btn--ghost" href="/rooms">See all rooms</a>
+      </div>
+      {featuredRooms.length > 0 ? (
+        <div class="grid grid-3">
+          {featuredRooms.map((room) => <RoomCard room={room} />)}
+        </div>
+      ) : (
+        <p class="muted">Our rooms are being prepared. Please check back shortly.</p>
+      )}
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <!-- Experiences -->
+  <section class="section">
+    <div class="container">
+      <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:end;justify-content:space-between;margin-bottom:2rem;">
+        <div>
+          <p class="kicker">On and around the line</p>
+          <h2>Equator experiences</h2>
+        </div>
+        <a class="btn btn--ghost" href="/experiences">All experiences</a>
+      </div>
+      {featuredExp.length > 0 ? (
+        <div class="grid" style="gap:1.4rem;">
+          {featuredExp.map((exp) => <ExperienceRow exp={exp} />)}
+        </div>
+      ) : (
+        <p class="muted">Our experiences are being scheduled. Please check back shortly.</p>
+      )}
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <!-- Guest Stories -->
+  {testimonials.length > 0 && (
+    <section class="section section--surface">
+      <div class="container">
+        <div style="text-align:center;max-width:560px;margin:0 auto 2.4rem;">
+          <p class="kicker eyebrow-center">Guest stories</p>
+          <h2>What people take home</h2>
+        </div>
+        <div class="grid grid-3">
+          {testimonials.map((t) => (
+            <blockquote class="card reveal" style="padding:1.6rem 1.5rem;margin:0;">
+              <div class="stars" aria-label={`${t.rating} out of 5 stars`}>{"★".repeat(t.rating)}{"☆".repeat(5 - t.rating)}</div>
+              <p style="font-family:var(--font-display);font-size:1.1rem;line-height:1.5;margin:.6rem 0 1rem;">“{t.quote}”</p>
+              <footer style="font-size:.9rem;">
+                <strong>{t.name}</strong> · <span class="muted">{t.country}</span>
+                <div class="muted" style="margin-top:.2rem;">{t.detail}</div>
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <hr class="divider divider--full" />
+
+  <!-- Getting Here -->
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2" style="align-items:center;gap:2.5rem;">
+        <div>
+          <p class="kicker">Getting here</p>
+          <h2>Quito to the line</h2>
+          <p class="muted">From Quito's Mariscal Sucre Airport, it's about a 2.5-hour drive northwest through the highlands to Km 78. We arrange private shuttle transfers from the airport or any city hotel — <strong>included with stays of 3 nights or more.</strong></p>
+          <ul class="amenities" style="margin-top:1rem;">
+            <li>Altitude 2,800 m — pack layers</li>
+            <li>~2.5 hr private transfer</li>
+            <li>Front desk 6am–10pm daily</li>
+          </ul>
+          <a class="btn btn--ghost" href="/contact" style="margin-top:1.3rem;">Directions &amp; contact</a>
+        </div>
+        <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);">
+          <img src={fit(IMG.path, 780, 560)} alt="The garden path and hemisphere marker post with the painted gold equator line" loading="lazy" width={780} height={560} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Book band -->
+  <section class="section band">
+    <div class="container" style="max-width:720px;">
+      <p class="kicker kicker--light eyebrow-center">Zero degrees latitude</p>
+      <h2>Book your stay</h2>
+      <p class="lead" style="color:rgba(253,248,239,.9);">Wake on the equator, do sunrise yoga on the line, and take home a certificate stamped at solar noon.</p>
+      <div style="display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1.4rem;">
+        <a class="btn btn--primary" href="/rooms">Book your stay</a>
+        <a class="btn btn--ghost-light" href="/experiences">Explore experiences</a>
+      </div>
+      <p style="margin-top:1.1rem;font-size:.9rem;color:rgba(253,248,239,.75);">Free cancellation up to 7 days before arrival.</p>
+    </div>
+  </section>
+</Layout>

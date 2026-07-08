@@ -1,0 +1,72 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getOriginStory } from "../lib/data";
+import { IMG, fit } from "../lib/images";
+import { lodgingJsonLd } from "../lib/content";
+
+const story = await getOriginStory();
+const siteUrl = Astro.site ? Astro.site.toString() : Astro.url.origin;
+const bodyIsHtml = typeof story?.body === "string" && story.body.trim().startsWith("<");
+---
+<Layout title="About the Lodge" description="How Latitude Zero Lodge came to be built exactly on the equatorial line — a surveyor's stake, a stubborn idea, and a private cloud-forest conservation corridor." jsonld={lodgingJsonLd(siteUrl + "about")}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="kicker">Our story</p>
+      <h1>{story?.heading ?? "Built around a line in the earth"}</h1>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2" style="gap:2.5rem;align-items:start;">
+        <div class="rich" style="font-size:1.08rem;">
+          {story ? (
+            bodyIsHtml ? (
+              <Fragment set:html={story.body} />
+            ) : (
+              <p class="muted">{story?.body}</p>
+            )
+          ) : (
+            <p class="muted">Our story is being written. In the meantime, explore <a href="/rooms">our rooms</a>.</p>
+          )}
+        </div>
+        <div style="display:grid;gap:1rem;">
+          <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);">
+            <img src={fit(IMG.path, 720, 520)} alt="The painted equator line crossing a path through the cloud forest garden" loading="lazy" width={720} height={520} />
+          </div>
+          <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);">
+            <img src={fit(IMG.detail, 720, 520)} alt="A compass rose inlaid in the entryway tile" loading="lazy" width={720} height={520} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <section class="section section--surface">
+    <div class="container">
+      <div style="text-align:center;max-width:560px;margin:0 auto 2.2rem;">
+        <p class="kicker eyebrow-center">Conservation</p>
+        <h2>How we build, and what we leave alone</h2>
+      </div>
+      <div class="grid grid-3">
+        <div class="card" style="padding:1.6rem 1.5rem;">
+          <h3>Rammed earth &amp; reclaimed timber</h3>
+          <p class="muted" style="margin:0;">The buildings are made from rammed earth and reclaimed timber, with rainwater harvesting throughout. Warm in the cool highland mornings, cool in the midday sun.</p>
+        </div>
+        <div class="card" style="padding:1.6rem 1.5rem;">
+          <h3>A private conservation corridor</h3>
+          <p class="muted" style="margin:0;">The forest around the lodge is kept as a private conservation corridor — no logging, no clearing, no hunting. Guests walk through it, never over it.</p>
+        </div>
+        <div class="card" style="padding:1.6rem 1.5rem;">
+          <h3>Built around the line</h3>
+          <p class="muted" style="margin:0;">Every path, marker post, and breakfast table placement acknowledges the invisible circle that divides the planet here. The yoga platform sits exactly on it.</p>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:2.4rem;">
+        <a class="btn btn--primary" href="/rooms">See our rooms</a>
+      </div>
+    </div>
+  </section>
+</Layout>

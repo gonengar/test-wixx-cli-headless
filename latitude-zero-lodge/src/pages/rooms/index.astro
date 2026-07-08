@@ -1,0 +1,55 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import RoomCard from "../../components/RoomCard.astro";
+import { getRooms } from "../../lib/data";
+import { lodgingJsonLd } from "../../lib/content";
+
+const rooms = await getRooms();
+const siteUrl = Astro.site ? Astro.site.toString() : Astro.url.origin;
+const north = rooms.filter((r) => r.wing === "North Wing");
+const south = rooms.filter((r) => r.wing === "South Wing");
+const equator = rooms.filter((r) => r.wing === "Equator Wing");
+const groups = [
+  { label: "Equator Wing", note: "The bed straddles the line — you fall asleep in two hemispheres.", rooms: equator },
+  { label: "North Wing", note: "Terraces face north into the valley and its morning fog.", rooms: north },
+  { label: "South Wing", note: "Tucked into the southern slope, wrapped in cloud forest.", rooms: south },
+].filter((g) => g.rooms.length > 0);
+---
+<Layout title="Rooms & Rates" description="Eight room types across the Equator, North and South wings — from the glass-walled Equator Loft on the line to valley-view rooms and a family cabin." jsonld={lodgingJsonLd(siteUrl + "rooms")}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="kicker">Where you'll sleep</p>
+      <h1>Rooms &amp; rates</h1>
+      <p class="lead">Grouped by hemisphere wing. Every rate includes breakfast on the line, the Solar Noon Certificate Ceremony, and — for stays of three nights or more — a private transfer from Quito.</p>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  {rooms.length === 0 && (
+    <section class="section"><div class="container narrow"><p class="muted">Our rooms are being prepared. Please send us an inquiry and we'll share availability.</p></div></section>
+  )}
+
+  {groups.map((g, i) => (
+    <section class={`section${i % 2 === 1 ? " section--surface" : ""}`}>
+      <div class="container">
+        <div style="max-width:640px;margin-bottom:1.8rem;">
+          <p class="kicker">{g.label}</p>
+          <h2 style="margin-bottom:.3rem;">{g.rooms.length} {g.rooms.length === 1 ? "room" : "rooms"}</h2>
+          <p class="muted">{g.note}</p>
+        </div>
+        <div class="grid grid-3">
+          {g.rooms.map((room) => <RoomCard room={room} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section band">
+    <div class="container" style="max-width:640px;">
+      <h2>Ready when you are</h2>
+      <p class="lead" style="color:rgba(253,248,239,.9);">No deposit required to inquire. We hold rooms for 48 hours after confirmation.</p>
+      <a class="btn btn--primary" href="/contact" style="margin-top:1rem;">Send a booking inquiry</a>
+    </div>
+  </section>
+</Layout>

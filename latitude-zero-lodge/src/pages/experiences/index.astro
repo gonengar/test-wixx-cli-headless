@@ -1,0 +1,50 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ExperienceRow from "../../components/ExperienceRow.astro";
+import { getExperiences } from "../../lib/data";
+import { SITE } from "../../lib/site";
+
+const experiences = await getExperiences();
+const siteUrl = Astro.site ? Astro.site.toString() : Astro.url.origin;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  name: SITE.name,
+  description: "Guided experiences on and around the surveyed equator line: sunrise yoga, a solar-noon certificate ceremony, cloud-forest canopy walks, and equatorial night-sky sessions.",
+  url: siteUrl + "experiences",
+  isAccessibleForFree: false,
+  touristType: ["Nature lovers", "Eco-conscious travellers"],
+  address: { "@type": "PostalAddress", addressLocality: "San Antonio de Pichincha", addressCountry: "EC" },
+};
+---
+<Layout title="Experiences" description="Book guided equator experiences: sunrise yoga on the line, the solar-noon certificate ceremony, cloud-forest canopy and bird walks, and night-sky sessions." jsonld={jsonld}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="kicker">On and around the line</p>
+      <h1>Equator experiences</h1>
+      <p class="lead">Everything here happens because of where we are — sunrise on the line, solar noon at zero degrees, both celestial hemispheres in one night sky. Day visitors welcome; the Solar Noon ceremony is free with any overnight stay.</p>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <section class="section">
+    <div class="container">
+      {experiences.length > 0 ? (
+        <div class="grid" style="gap:1.5rem;">
+          {experiences.map((exp) => <ExperienceRow exp={exp} />)}
+        </div>
+      ) : (
+        <p class="muted">Experiences are being scheduled. Please <a href="/contact">send us an inquiry</a>.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="container" style="max-width:640px;">
+      <h2>Make a weekend of it</h2>
+      <p class="lead" style="color:rgba(253,248,239,.9);">Stay three nights and your transfer from Quito is on us — plus the Solar Noon ceremony, always free with a stay.</p>
+      <a class="btn btn--primary" href="/rooms" style="margin-top:1rem;">Book your stay</a>
+    </div>
+  </section>
+</Layout>

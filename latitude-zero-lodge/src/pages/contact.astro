@@ -1,0 +1,72 @@
+---
+import Layout from "../layouts/Layout.astro";
+import InquiryForm from "../components/InquiryForm.tsx";
+import { SITE } from "../lib/site";
+import { FAQ, faqJsonLd, lodgingJsonLd } from "../lib/content";
+import { IMG, fit } from "../lib/images";
+
+const siteUrl = Astro.site ? Astro.site.toString() : Astro.url.origin;
+const mapSrc = `https://www.openstreetmap.org/?mlat=${SITE.lat}&mlon=${SITE.lng}#map=13/${SITE.lat}/${SITE.lng}`;
+---
+<Layout title="Contact & Directions" description="Send a booking inquiry, get directions from Quito, or call us. Latitude Zero Lodge, San Antonio de Pichincha, Ecuador." jsonld={[lodgingJsonLd(siteUrl + "contact"), faqJsonLd()]}>
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="kicker">Say hello</p>
+      <h1>Contact &amp; directions</h1>
+      <p class="lead">Send a booking inquiry and we'll reply within 24 hours with availability and transfer details from Quito.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-2" style="gap:2.5rem;align-items:start;">
+        <div>
+          <h2>Booking inquiry</h2>
+          <InquiryForm client:visible />
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.5rem;">
+          <div class="card" style="padding:1.5rem;">
+            <h3 style="margin-top:0;">Reach us</h3>
+            <p style="margin:.2rem 0;"><a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a> — tap to call</p>
+            <p style="margin:.2rem 0;"><a href={`mailto:${SITE.email}`}>{SITE.email}</a></p>
+            <p class="muted" style="margin:.6rem 0 0;font-size:.92rem;">Front desk 6am–10pm daily. Experiences run sunrise to 9pm.</p>
+          </div>
+
+          <div class="card" style="padding:0;overflow:hidden;">
+            <a href={mapSrc} target="_blank" rel="noopener" style="display:block;position:relative;">
+              <img src={fit(IMG.trail, 720, 360)} alt="Map to Latitude Zero Lodge — opens OpenStreetMap" width={720} height={360} loading="lazy" />
+              <span style="position:absolute;inset:0;background:rgba(0,40,48,.35);display:grid;place-items:center;">
+                <span class="btn btn--primary">Open map</span>
+              </span>
+            </a>
+            <div style="padding:1.3rem 1.5rem;">
+              <h3 style="margin-top:0;">Getting here</h3>
+              <p class="muted" style="margin:0;">{SITE.address}</p>
+              <p class="muted" style="margin:.7rem 0 0;">About a 2.5-hour drive northwest of Quito's Mariscal Sucre Airport. Private transfers are included with stays of 3 nights or more; altitude at the lodge is 2,800 m, so pack layers.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <section class="section section--surface">
+    <div class="container narrow">
+      <div style="text-align:center;margin-bottom:2rem;">
+        <p class="kicker eyebrow-center">Good to know</p>
+        <h2>Frequently asked</h2>
+      </div>
+      <div class="faq">
+        {FAQ.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

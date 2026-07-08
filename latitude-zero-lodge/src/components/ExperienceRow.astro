@@ -1,0 +1,26 @@
+---
+import type { Experience } from "../lib/data";
+import { fmtDuration, fmtPrice } from "../lib/data";
+import { IMG, EXP_IMG, fit } from "../lib/images";
+
+interface Props { exp: Experience; }
+const { exp } = Astro.props;
+const src = fit(IMG[EXP_IMG[exp.slug] ?? "canopy"], 640, 420);
+---
+<article class="exp-row reveal">
+  <div class="exp-row__media">
+    <img src={src} alt={exp.name} loading="lazy" width={640} height={420} />
+  </div>
+  <div class="exp-row__body">
+    <h3 style="margin:0;">{exp.name}</h3>
+    {exp.tagLine && <p class="muted" style="margin:0;font-style:italic;">{exp.tagLine}</p>}
+    <p class="muted" style="margin:.2rem 0;">{exp.description}</p>
+    <div class="exp-row__foot">
+      <div class="exp-row__meta">
+        <span>🕑 {fmtDuration(exp.durationMinutes)}</span>
+        <span>· {fmtPrice(exp.price, exp.currency)}</span>
+      </div>
+      <a class="btn btn--primary" href={`/experiences/${exp.slug}`}>Reserve a spot</a>
+    </div>
+  </div>
+</article>

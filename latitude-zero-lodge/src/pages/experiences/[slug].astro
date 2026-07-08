@@ -1,0 +1,76 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import BookingWidget from "../../components/BookingWidget.tsx";
+import { getExperiences, getExperienceBySlug, fmtDuration, fmtPrice } from "../../lib/data";
+import { IMG, EXP_IMG, fit } from "../../lib/images";
+
+// SSR-only project (output: server) — resolve slug at request time.
+const { slug } = Astro.params;
+const exp = slug ? await getExperienceBySlug(slug) : null;
+
+if (!exp) {
+  return Astro.redirect("/experiences");
+}
+
+const all = await getExperiences();
+const others = all.filter((e) => e.slug !== exp.slug).slice(0, 3);
+const img = fit(IMG[EXP_IMG[exp.slug] ?? "canopy"], 1200, 720);
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "TouristAttraction",
+  name: exp.name,
+  description: exp.description,
+  url: (Astro.site ? Astro.site.toString() : Astro.url.origin) + "experiences/" + exp.slug,
+};
+---
+<Layout title={exp.name} description={exp.description} image={IMG[EXP_IMG[exp.slug] ?? "canopy"]} jsonld={jsonld}>
+  <section class="section">
+    <div class="container">
+      <p style="margin-bottom:1rem;"><a href="/experiences" class="muted">← All experiences</a></p>
+      <div class="grid grid-2" style="gap:2.5rem;align-items:start;">
+        <div>
+          <div style="border-radius:var(--radius-lg);overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow);">
+            <img src={img} alt={exp.name} width={1200} height={720} fetchpriority="high" />
+          </div>
+          <div style="margin-top:1.6rem;">
+            <p class="kicker">Equator experience</p>
+            <h1 style="margin-bottom:.3rem;">{exp.name}</h1>
+            {exp.tagLine && <p class="lead" style="font-style:italic;">{exp.tagLine}</p>}
+            <div class="exp-row__meta" style="margin:1rem 0;">
+              <span class="tag">🕑 {fmtDuration(exp.durationMinutes)}</span>
+              <span class="tag">{fmtPrice(exp.price, exp.currency)}</span>
+            </div>
+            <p class="rich muted">{exp.description}</p>
+            <p class="muted" style="font-size:.9rem;margin-top:1rem;">Meeting point and what to bring are sent by email after you reserve. Experiences can be rescheduled up to 24 hours in advance at no cost.</p>
+          </div>
+        </div>
+
+        <aside style="position:sticky;top:88px;">
+          <BookingWidget client:only="react" slug={exp.slug} />
+          <div style="margin-top:1rem;text-align:center;">
+            <a class="muted" href="/contact" style="font-size:.9rem;">Prefer to ask first? Send an inquiry →</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  {others.length > 0 && (
+    <section class="section section--surface">
+      <div class="container">
+        <h2 style="margin-bottom:1.6rem;">More on the line</h2>
+        <div class="grid grid-3">
+          {others.map((o) => (
+            <a class="card reveal" href={`/experiences/${o.slug}`} style="text-decoration:none;color:inherit;">
+              <div class="card__media"><img src={fit(IMG[EXP_IMG[o.slug] ?? "canopy"], 560, 420)} alt={o.name} loading="lazy" width={560} height={420} /></div>
+              <div class="card__body">
+                <h3 style="margin:0;">{o.name}</h3>
+                <p class="muted" style="margin:0;font-size:.9rem;">{fmtDuration(o.durationMinutes)} · {fmtPrice(o.price, o.currency)}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>

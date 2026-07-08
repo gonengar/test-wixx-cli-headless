@@ -1,0 +1,30 @@
+---
+import type { Room } from "../lib/data";
+import { imgUrl } from "../lib/data";
+import { IMG, ROOM_IMG, fit } from "../lib/images";
+
+interface Props { room: Room; }
+const { room } = Astro.props;
+const raw = room.image || IMG[ROOM_IMG[room.name] ?? "loft"];
+const src = raw.startsWith("wix:image://") ? imgUrl(raw, 640, 480) : fit(raw, 640, 480);
+---
+<article class="card reveal">
+  <div class="card__media">
+    <img src={src} alt={`${room.name} — ${room.wing}`} loading="lazy" width={640} height={480} />
+  </div>
+  <div class="card__body">
+    <span class="tag">{room.wing}</span>
+    <h3>{room.name}</h3>
+    <p class="muted" style="margin:0;">{room.description}</p>
+    {room.amenities?.length > 0 && (
+      <ul class="amenities">
+        {room.amenities.slice(0, 4).map((a) => <li>{a}</li>)}
+      </ul>
+    )}
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:auto;padding-top:.8rem;">
+      <span class="price">${room.nightlyRate}<small> / night</small></span>
+      <span class="muted" style="font-size:.9rem;">Sleeps {room.maxGuests}</span>
+    </div>
+    <a class="btn btn--teal btn--block" href={`/contact?room=${encodeURIComponent(room.name)}`} style="margin-top:.6rem;">Book this room</a>
+  </div>
+</article>

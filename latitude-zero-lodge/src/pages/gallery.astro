@@ -1,0 +1,84 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { IMG, GALLERY, fit } from "../lib/images";
+---
+<Layout title="Gallery" description="The property, the rooms, the surrounding cloud forest, and guest moments at Latitude Zero Lodge.">
+  <section class="page-hero">
+    <div class="container narrow">
+      <p class="kicker">In pictures</p>
+      <h1>Gallery</h1>
+      <p class="lead">The property, the rooms, the cloud forest around us, and the line that runs through all of it. Tap any photo to view it larger.</p>
+    </div>
+  </section>
+
+  <hr class="divider divider--full" />
+
+  <section class="section">
+    <div class="container">
+      <div class="gallery-grid" id="gallery">
+        {GALLERY.map((g, i) => (
+          <figure data-index={i} tabindex="0" role="button" aria-label={`View: ${g.alt}`}>
+            <img src={fit(IMG[g.key], 760, 570)} data-full={fit(IMG[g.key], 1500, 1125)} alt={g.alt} loading={i < 4 ? "eager" : "lazy"} width={760} height={570} />
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section band">
+    <div class="container" style="max-width:640px;">
+      <h2>See it in person</h2>
+      <p class="lead" style="color:rgba(253,248,239,.9);">Photographs only get you to the treeline. The rest you have to stand on.</p>
+      <a class="btn btn--primary" href="/rooms" style="margin-top:1rem;">Book your stay</a>
+    </div>
+  </section>
+
+  <div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" hidden
+       style="position:fixed;inset:0;background:rgba(0,40,48,.93);z-index:100;display:grid;place-items:center;padding:1.5rem;">
+    <button id="lb-prev" aria-label="Previous photo" class="lb-nav" style="left:1rem;">‹</button>
+    <figure style="margin:0;max-width:min(1100px,92vw);text-align:center;">
+      <img id="lb-img" src="" alt="" style="max-height:80vh;width:auto;margin:0 auto;border-radius:10px;" />
+      <figcaption id="lb-cap" style="color:rgba(253,248,239,.85);margin-top:.8rem;font-size:.9rem;"></figcaption>
+    </figure>
+    <button id="lb-next" aria-label="Next photo" class="lb-nav" style="right:1rem;">›</button>
+    <button id="lb-close" aria-label="Close" class="lb-nav" style="top:1rem;right:1rem;transform:none;width:48px;height:48px;">×</button>
+  </div>
+
+  <style>
+    .lb-nav { position:absolute; top:50%; transform:translateY(-50%); width:52px; height:52px; font-size:2rem; line-height:1;
+      background:rgba(253,248,239,.15); color:#FDF8EF; border:1px solid rgba(253,248,239,.35); border-radius:999px; cursor:pointer; display:grid; place-items:center; }
+    .lb-nav:hover { background:rgba(253,248,239,.28); }
+  </style>
+
+  <script>
+    const figs = Array.from(document.querySelectorAll("#gallery figure"));
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lb-img");
+    const lbCap = document.getElementById("lb-cap");
+    let idx = 0;
+    function show(i) {
+      idx = (i + figs.length) % figs.length;
+      const img = figs[idx].querySelector("img");
+      lbImg.src = img.getAttribute("data-full");
+      lbImg.alt = img.alt;
+      lbCap.textContent = img.alt;
+      lb.hidden = false;
+      document.body.style.overflow = "hidden";
+    }
+    function close() { lb.hidden = true; document.body.style.overflow = ""; }
+    figs.forEach((f, i) => {
+      f.addEventListener("click", () => show(i));
+      f.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(i); } });
+    });
+    document.getElementById("lb-prev").addEventListener("click", () => show(idx - 1));
+    document.getElementById("lb-next").addEventListener("click", () => show(idx + 1));
+    document.getElementById("lb-close").addEventListener("click", close);
+    lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+    document.addEventListener("keydown", (e) => {
+      if (lb.hidden) return;
+      if (e.key === "Escape") close();
+      if (e.key === "ArrowLeft") show(idx - 1);
+      if (e.key === "ArrowRight") show(idx + 1);
+    });
+  </script>
+</Layout>
