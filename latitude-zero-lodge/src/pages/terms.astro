@@ -1,0 +1,28 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SITE } from "../lib/site";
+---
+<Layout title={`Terms of Service — ${SITE.name}`} path="/terms"
+  description="Booking, cancellation, and stay terms for Latitude Zero Lodge.">
+  <section class="page-head"><div class="container narrow">
+    <span class="kicker">Legal</span>
+    <h1>Terms of Service</h1>
+  </div></section>
+  <hr class="gold-line" />
+  <section class="section"><div class="container narrow prose">
+    <h3>Inquiries & reservations</h3>
+    <p>Submitting an inquiry does not confirm a reservation. No deposit is required to inquire. Once we confirm availability, we hold your room for 48 hours to allow you to complete the booking.</p>
+    <h3>Cancellation</h3>
+    <p>Free cancellation up to 7 days before your arrival date. Cancellations within 7 days are charged one night's rate. Experiences can be rescheduled up to 24 hours in advance at no cost.</p>
+    <h3>Transfers</h3>
+    <p>Private transfers from Quito are included with stays of 3 nights or more. Shorter stays may arrange a transfer for an additional fee.</p>
+    <h3>On-site conduct</h3>
+    <p>The forest around the lodge is a protected conservation corridor. Guests agree to stay on marked trails and to leave no trace.</p>
+    <p class="muted">These terms are provided for a fictional demonstration lodge and are not a binding contract. Questions? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+  </div></section>
+  <style>
+    .page-head { padding-block: clamp(2.5rem,6vw,4rem) 1.2rem; }
+    .page-head h1 { margin: 0.3rem 0 0; }
+    .prose h3 { margin-top: 2rem; }
+  </style>
+</Layout>

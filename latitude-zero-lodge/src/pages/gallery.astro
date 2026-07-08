@@ -1,0 +1,52 @@
+---
+import Layout from "../layouts/Layout.astro";
+import GalleryLightbox from "../components/GalleryLightbox.tsx";
+import { getRooms } from "../lib/data";
+import { imgSrc } from "../lib/data";
+import { SITE } from "../lib/site";
+import { GALLERY, MEDIA } from "../lib/media";
+
+// Blend the curated set with live room photos so owner-added rooms surface here too.
+const rooms = await getRooms();
+const roomShots = rooms
+  .map((r) => ({ src: imgSrc(r.photo, 1200, 900), alt: `${r.name} — ${r.wing}` }))
+  .filter((s) => s.src);
+const seen = new Set<string>();
+const shots = [...GALLERY, ...roomShots].filter((s) => {
+  if (seen.has(s.src)) return false;
+  seen.add(s.src);
+  return true;
+});
+---
+<Layout title={`Gallery — ${SITE.name}`} path="/gallery"
+  description="Photographs of the property, rooms, the surrounding cloud forest, and the gold equator line running through Latitude Zero Lodge."
+  ogImage={MEDIA.hero}>
+
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">The property</span>
+      <h1>Gallery</h1>
+      <p class="lede">The lodge, the rooms, the cloud forest, and the gold line running through all of it. Tap any photo to view it larger.</p>
+    </div>
+  </section>
+  <hr class="gold-line" />
+
+  <section class="section" style="padding-top: clamp(1.5rem,4vw,2.5rem)">
+    <div class="container">
+      <GalleryLightbox shots={shots} client:idle />
+    </div>
+  </section>
+
+  <section class="section--dark book-band">
+    <div class="container center">
+      <h2>See it in person</h2>
+      <a class="btn btn--primary" href="/contact" style="margin-top:1rem">Book your stay</a>
+    </div>
+  </section>
+
+  <style>
+    .page-head { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem); }
+    .page-head h1 { margin: 0.3rem 0 0.8rem; }
+    .book-band { padding-block: clamp(2.5rem, 6vw, 4rem); background: linear-gradient(135deg, var(--color-primary), var(--color-dark)); }
+  </style>
+</Layout>

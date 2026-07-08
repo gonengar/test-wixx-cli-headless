@@ -1,0 +1,35 @@
+---
+import { imgSrc, type Experience } from "../lib/data";
+interface Props { exp: Experience; horizontal?: boolean; }
+const { exp, horizontal = false } = Astro.props;
+const src = imgSrc(exp.photo, 800, 600);
+const href = `/contact?experience=${encodeURIComponent(exp.name)}`;
+---
+<article class={`card exp-card reveal${horizontal ? " exp-card--h" : ""}`}>
+  <div class="card__media exp-media">
+    {src
+      ? <img src={src} alt={exp.name} width="800" height="600" loading="lazy" />
+      : <div class="exp-fallback" aria-hidden="true"></div>}
+  </div>
+  <div class="card__body">
+    <h3>{exp.name}</h3>
+    <div class="meta-row exp-meta">
+      <span class="tag">{exp.duration}</span>
+      <span class="price exp-price">{exp.price}</span>
+    </div>
+    <p class="muted exp-desc">{exp.description}</p>
+    <a class="btn btn--ghost exp-cta" href={href}>Reserve a spot</a>
+  </div>
+</article>
+<style>
+  .exp-price { font-size: 1.1rem; }
+  .exp-desc { font-size: 0.95rem; }
+  .exp-cta { margin-top: auto; align-self: flex-start; }
+  .exp-fallback { width: 100%; height: 100%; background: linear-gradient(135deg, #0a7d92, var(--color-dark)); }
+  .exp-meta { justify-content: space-between; }
+  @media (min-width: 760px) {
+    .exp-card--h { flex-direction: row; }
+    .exp-card--h .exp-media { width: 42%; aspect-ratio: auto; flex: none; }
+    .exp-card--h .card__body { width: 58%; }
+  }
+</style>

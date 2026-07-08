@@ -1,0 +1,27 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { SITE } from "../lib/site";
+---
+<Layout title={`Privacy Policy — ${SITE.name}`} path="/privacy"
+  description="How Latitude Zero Lodge handles the information you share when you inquire or book.">
+  <section class="page-head"><div class="container narrow">
+    <span class="kicker">Legal</span>
+    <h1>Privacy Policy</h1>
+  </div></section>
+  <hr class="gold-line" />
+  <section class="section"><div class="container narrow prose">
+    <p>We collect only the information you give us — your name, email, travel dates, party size, and any message — for the purpose of answering your inquiry and arranging your stay. We do not sell or share your details with third parties beyond the transfer and hospitality partners needed to host you.</p>
+    <h3>What we keep</h3>
+    <p>Inquiry submissions are stored securely so our team can reply and follow up on your reservation. You may ask us to delete your information at any time by emailing <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</p>
+    <h3>Cookies</h3>
+    <p>This site uses only the essential cookies required for it to function. We do not run advertising trackers.</p>
+    <h3>Contact</h3>
+    <p>Questions about your data? Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call {SITE.phone}.</p>
+    <p class="muted">This policy is provided for a fictional demonstration lodge and is not legal advice.</p>
+  </div></section>
+  <style>
+    .page-head { padding-block: clamp(2.5rem,6vw,4rem) 1.2rem; }
+    .page-head h1 { margin: 0.3rem 0 0; }
+    .prose h3 { margin-top: 2rem; }
+  </style>
+</Layout>

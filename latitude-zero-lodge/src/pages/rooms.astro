@@ -1,0 +1,75 @@
+---
+import Layout from "../layouts/Layout.astro";
+import RoomCard from "../components/RoomCard.astro";
+import { getRooms } from "../lib/data";
+import { SITE } from "../lib/site";
+import { MEDIA } from "../lib/media";
+
+const rooms = await getRooms();
+const wings = [...new Set(rooms.map((r) => r.wing))];
+const byWing = wings.map((w) => ({ wing: w, rooms: rooms.filter((r) => r.wing === w) }));
+
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "LodgingBusiness",
+  name: SITE.name,
+  url: SITE.url + "/rooms",
+  priceRange: "$$$",
+  containsPlace: rooms.map((r) => ({
+    "@type": "HotelRoom",
+    name: r.name,
+    occupancy: { "@type": "QuantitativeValue", maxValue: r.maxGuests },
+  })),
+};
+---
+<Layout title={`Rooms — ${SITE.name}`} path="/rooms"
+  description="Eight rooms across the North Wing, South Wing, and directly on the equator line — from the value Parallel Studio to the glass-walled Equator Loft."
+  ogImage={MEDIA.roomLoft}>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonld)} />
+
+  <section class="page-head">
+    <div class="container">
+      <span class="kicker">Where you'll sleep</span>
+      <h1>Rooms in both hemispheres</h1>
+      <p class="lede">Room wings extend north and south from the main lodge; the line runs between them. Rates are per night and include breakfast, trail access, and the solar-noon certificate ceremony.</p>
+    </div>
+  </section>
+  <hr class="gold-line" />
+
+  {byWing.map(({ wing, rooms }) => (
+    <section class="section wing-section">
+      <div class="container">
+        <div class="wing-head reveal">
+          <h2>{wing}</h2>
+          <span class="muted">{rooms.length} {rooms.length === 1 ? "room" : "rooms"}</span>
+        </div>
+        <div class="grid grid--3">
+          {rooms.map((room) => <RoomCard room={room} />)}
+        </div>
+      </div>
+    </section>
+  ))}
+
+  {rooms.length === 0 && (
+    <section class="section"><div class="container"><p class="muted">Rooms are being prepared — please check back shortly.</p></div></section>
+  )}
+
+  <section class="section--dark book-band">
+    <div class="container center">
+      <span class="kicker">No deposit to inquire</span>
+      <h2>Found your hemisphere?</h2>
+      <p class="lede center" style="margin-inline:auto">Send an inquiry and we'll confirm availability within 24 hours, with transfer details from Quito.</p>
+      <a class="btn btn--primary" href="/contact" style="margin-top:1.4rem">Send an inquiry</a>
+    </div>
+  </section>
+
+  <style>
+    .page-head { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 3vw, 2.5rem); }
+    .page-head h1 { margin: 0.3rem 0 0.8rem; }
+    .page-head .lede { max-width: 62ch; }
+    .wing-section { padding-block: clamp(2rem, 5vw, 3.5rem); }
+    .wing-head { display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.8rem; padding-bottom: 0.8rem; border-bottom: 2px solid var(--color-border); }
+    .wing-head h2 { margin: 0; }
+    .book-band { padding-block: clamp(3rem, 7vw, 5rem); background: linear-gradient(135deg, var(--color-primary), var(--color-dark)); }
+  </style>
+</Layout>

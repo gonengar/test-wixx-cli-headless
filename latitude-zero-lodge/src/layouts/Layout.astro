@@ -1,0 +1,175 @@
+---
+import "../styles/global.css";
+import { SITE, NAV } from "../lib/site";
+import MobileStickyBookingBar from "../components/MobileStickyBookingBar.tsx";
+
+interface Props {
+  title?: string;
+  description?: string;
+  path?: string;
+  ogImage?: string;
+}
+const {
+  title = `${SITE.name} — ${SITE.tagline}`,
+  description = "An eco-lodge on the GPS-surveyed equator line in Ecuador's cloud forest. Rooms in both hemispheres, sunrise yoga on the line, and a solar-noon certificate ceremony.",
+  path = "/",
+  ogImage,
+} = Astro.props;
+const canonical = SITE.url + path;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#005F73" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap"
+    />
+    <slot name="head" />
+  </head>
+  <body>
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="site-header">
+      <div class="container nav">
+        <a href="/" class="brand" aria-label={`${SITE.name} home`}>
+          <svg class="brand__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <circle cx="20" cy="20" r="18" stroke="#005F73" stroke-width="2"></circle>
+            <line x1="2" y1="20" x2="38" y2="20" stroke="#EE9B00" stroke-width="2.5"></line>
+            <circle cx="20" cy="20" r="3" fill="#005F73"></circle>
+          </svg>
+          <span>Latitude&nbsp;Zero</span>
+        </a>
+        <nav aria-label="Primary">
+          <ul class="nav__links">
+            {NAV.map((n) => (
+              <li>
+                <a href={n.href} aria-current={currentPath === n.href ? "page" : undefined}>{n.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div class="nav__cta">
+          <a class="btn btn--primary" href="/contact">Book your stay</a>
+          <button class="nav__toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="mobile-menu" id="mobileMenu">
+        <ul>
+          {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+        </ul>
+        <a class="btn btn--primary" href="/contact">Book your stay</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="footer-brand">
+              <svg width="26" height="26" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <circle cx="20" cy="20" r="18" stroke="#FDF8EF" stroke-width="2"></circle>
+                <line x1="2" y1="20" x2="38" y2="20" stroke="#EE9B00" stroke-width="2.5"></line>
+                <circle cx="20" cy="20" r="3" fill="#FDF8EF"></circle>
+              </svg>
+              Latitude Zero Lodge
+            </div>
+            <p class="footer-contact">
+              {SITE.address}<br />
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+              <a href={`tel:${SITE.phoneHref}`}>{SITE.phone}</a>
+            </p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              {NAV.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+            </ul>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <ul>
+              <li><a href={SITE.social.instagram} rel="noopener">Instagram {SITE.social.instagramHandle}</a></li>
+              <li><a href={SITE.social.facebook} rel="noopener">Facebook</a></li>
+              <li><a href={SITE.social.x} rel="noopener">X {SITE.social.xHandle}</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Lodge</h4>
+            <ul>
+              <li><a href="/about">Our story</a></li>
+              <li><a href="/privacy">Privacy Policy</a></li>
+              <li><a href="/terms">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© 2025 Latitude Zero Lodge · {SITE.locality}, {SITE.country}</span>
+          <span>Powered by <a href="https://www.wix.com/lp-en/headless" rel="noopener">Wix Headless</a></span>
+        </div>
+      </div>
+    </footer>
+
+    <MobileStickyBookingBar client:load />
+
+    <script>
+      const toggle = document.getElementById("navToggle");
+      const menu = document.getElementById("mobileMenu");
+      if (toggle && menu) {
+        toggle.addEventListener("click", () => {
+          const open = menu.classList.toggle("open");
+          toggle.setAttribute("aria-expanded", String(open));
+          toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+          document.body.style.overflow = open ? "hidden" : "";
+        });
+        menu.querySelectorAll("a").forEach((a) =>
+          a.addEventListener("click", () => {
+            menu.classList.remove("open");
+            document.body.style.overflow = "";
+            toggle.setAttribute("aria-expanded", "false");
+          })
+        );
+      }
+
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const targets = document.querySelectorAll(".reveal, .gold-line");
+      if (reduce || !("IntersectionObserver" in window)) {
+        targets.forEach((t) => t.classList.add("is-in"));
+      } else {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((e) => {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-in");
+                io.unobserve(e.target);
+              }
+            });
+          },
+          { threshold: 0.15 }
+        );
+        targets.forEach((t) => io.observe(t));
+      }
+    </script>
+  </body>
+</html>

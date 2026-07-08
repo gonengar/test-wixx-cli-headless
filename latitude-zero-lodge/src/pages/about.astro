@@ -1,0 +1,84 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { getOrigin, imgSrc } from "../lib/data";
+import { SITE } from "../lib/site";
+import { MEDIA } from "../lib/media";
+
+const origin = await getOrigin();
+const heading = origin?.heading ?? "Built around a line in the earth";
+const body = origin?.body ?? "";
+const paragraphs = body ? body.split(/\n+/).filter(Boolean) : [];
+const photo = imgSrc(origin?.photo, 1200, 800) || MEDIA.lodgeExterior;
+
+const commitments = [
+  { t: "Rammed earth & reclaimed timber", d: "The buildings are made of the ground they sit on — rammed earth walls and salvaged timber framing, low-carbon and cool through the highland day." },
+  { t: "Rainwater harvesting", d: "Every room is supplied by harvested rainwater, filtered on site. The cloud forest gives generously; we try to take lightly." },
+  { t: "A private conservation corridor", d: "The forest around the lodge is protected — no logging, no clearing, no hunting. Guests walk through it, never over it." },
+];
+---
+<Layout title={`About — ${SITE.name}`} path="/about"
+  description="How an architect built an eco-lodge exactly on the surveyed equator line, and the conservation commitments that hold the cloud forest around it."
+  ogImage={photo}>
+
+  <section class="page-head">
+    <div class="container narrow">
+      <span class="kicker">Est. {SITE.established}</span>
+      <h1>{heading}</h1>
+    </div>
+  </section>
+  <hr class="gold-line" />
+
+  <section class="section about-body">
+    <div class="container about-grid">
+      <div class="prose reveal">
+        {paragraphs.length > 0
+          ? paragraphs.map((p) => <p>{p}</p>)
+          : <p class="muted">Our story is being written — check back shortly.</p>}
+      </div>
+      <figure class="about-figure reveal">
+        <img src={photo} alt="Latitude Zero Lodge in its cloud forest setting" width="1000" height="700" loading="lazy" />
+        <figcaption>The main lodge straddles the line; the wings reach into each hemisphere.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="section section--surface">
+    <div class="container">
+      <div class="center reveal" style="margin-bottom:2.5rem">
+        <span class="kicker">Conservation</span>
+        <h2>Built lightly, on purpose</h2>
+      </div>
+      <div class="grid grid--3">
+        {commitments.map((c) => (
+          <div class="commit card reveal">
+            <div class="card__body">
+              <h3>{c.t}</h3>
+              <p class="muted">{c.d}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section--dark book-band">
+    <div class="container center">
+      <h2>Come see the line</h2>
+      <p class="lede center" style="margin-inline:auto">Eight rooms across two hemispheres, and a cloud forest that does the rest.</p>
+      <a class="btn btn--primary" href="/rooms" style="margin-top:1.4rem">See our rooms</a>
+    </div>
+  </section>
+
+  <style>
+    .page-head { padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 2vw, 1.5rem); }
+    .page-head h1 { margin: 0.3rem 0 0; }
+    .about-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: clamp(2rem, 5vw, 3.5rem); align-items: start; }
+    @media (max-width: 860px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-figure { margin: 0; position: sticky; top: 96px; }
+    @media (max-width: 860px) { .about-figure { position: static; } }
+    .about-figure img { border-radius: var(--radius-lg); box-shadow: var(--shadow-md); width: 100%; aspect-ratio: 10/7; object-fit: cover; }
+    .about-figure figcaption { font-size: 0.85rem; color: var(--color-text-muted); margin-top: 0.7rem; }
+    .commit { padding: 0.4rem; }
+    .book-band { padding-block: clamp(3rem, 7vw, 5rem); background: linear-gradient(135deg, var(--color-primary), var(--color-dark)); }
+  </style>
+</Layout>
