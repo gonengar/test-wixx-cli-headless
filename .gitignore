@@ -1,0 +1,8 @@
+# Wix CLI ephemeral state / logs
+.wix/
+
+# dependencies
+node_modules/
+
+# OS files
+.DS_Store
